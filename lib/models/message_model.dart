@@ -10,6 +10,9 @@ class MessageModel {
   final String? sharedPostId; // ID của bài viết được share
   final Timestamp timestamp;
   final bool isRead;
+  final bool? _isSystem;
+
+  bool get isSystem => _isSystem ?? false;
 
   MessageModel({
     required this.messageId,
@@ -21,7 +24,8 @@ class MessageModel {
     this.sharedPostId,
     required this.timestamp,
     required this.isRead,
-  });
+    bool? isSystem,
+  }) : _isSystem = isSystem;
 
   factory MessageModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
@@ -35,6 +39,7 @@ class MessageModel {
       sharedPostId: data['sharedPostId'],
       timestamp: data['timestamp'] ?? Timestamp.now(),
       isRead: data['isRead'] ?? false,
+      isSystem: data['isSystem'] ?? false,
     );
   }
 
@@ -49,6 +54,7 @@ class MessageModel {
       'sharedPostId': sharedPostId,
       'timestamp': timestamp,
       'isRead': isRead,
+      'isSystem': isSystem,
     };
   }
 }
@@ -59,6 +65,11 @@ class ChatModel {
   final String lastMessage;
   final Timestamp lastMessageTime;
   final String lastSenderId;
+  final bool isGroup;
+  final String groupName;
+  final String groupImage;
+  final Map<String, Timestamp> deletedAt; // Map of userId -> timestamp when they deleted/cleared the chat
+  final String createdBy; // UID of the user who created this group/chat
 
   ChatModel({
     required this.chatId,
@@ -66,16 +77,33 @@ class ChatModel {
     required this.lastMessage,
     required this.lastMessageTime,
     required this.lastSenderId,
+    this.isGroup = false,
+    this.groupName = '',
+    this.groupImage = '',
+    this.deletedAt = const {},
+    this.createdBy = '',
   });
 
   factory ChatModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
+    final deletedAtMap = data['deletedAt'] as Map<String, dynamic>? ?? {};
+    final Map<String, Timestamp> deletedAt = {};
+    deletedAtMap.forEach((key, value) {
+      if (value is Timestamp) {
+        deletedAt[key] = value;
+      }
+    });
     return ChatModel(
       chatId: data['chatId'] ?? '',
       participants: List<String>.from(data['participants'] ?? []),
       lastMessage: data['lastMessage'] ?? '',
       lastMessageTime: data['lastMessageTime'] ?? Timestamp.now(),
       lastSenderId: data['lastSenderId'] ?? '',
+      isGroup: data['isGroup'] ?? false,
+      groupName: data['groupName'] ?? '',
+      groupImage: data['groupImage'] ?? '',
+      deletedAt: deletedAt,
+      createdBy: data['createdBy'] ?? '',
     );
   }
 
@@ -86,6 +114,11 @@ class ChatModel {
       'lastMessage': lastMessage,
       'lastMessageTime': lastMessageTime,
       'lastSenderId': lastSenderId,
+      'isGroup': isGroup,
+      'groupName': groupName,
+      'groupImage': groupImage,
+      'deletedAt': deletedAt,
+      'createdBy': createdBy,
     };
   }
 }

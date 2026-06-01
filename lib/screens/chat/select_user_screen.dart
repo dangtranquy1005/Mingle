@@ -4,6 +4,7 @@ import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../../services/user_service.dart';
 import 'chat_screen.dart';
+import 'create_group_screen.dart';
 
 class SelectUserScreen extends StatefulWidget {
   const SelectUserScreen({super.key});
@@ -98,52 +99,77 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _filteredUsers.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.person_search_outlined, size: 64, color: Colors.grey[300]),
-                      const SizedBox(height: 16),
-                      Text(
-                        _allUsers.isEmpty 
-                          ? 'Bạn chưa có người theo dõi hoặc đang theo dõi ai' 
-                          : 'Không tìm thấy người dùng nào',
-                        style: const TextStyle(color: Colors.grey),
-                      ),
-                    ],
+          : Column(
+              children: [
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Colors.blue,
+                    child: Icon(Icons.group_add, color: Colors.white),
                   ),
-                )
-              : ListView.builder(
-                  itemCount: _filteredUsers.length,
-                  itemBuilder: (context, index) {
-                    final user = _filteredUsers[index];
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                      leading: CircleAvatar(
-                        radius: 24,
-                        backgroundImage: user.photoUrl.isNotEmpty
-                            ? NetworkImage(user.photoUrl)
-                            : null,
-                        child: user.photoUrl.isEmpty
-                            ? const Icon(Icons.person, size: 24)
-                            : null,
+                  title: const Text(
+                    'Tạo nhóm mới',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                  ),
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const CreateGroupScreen(),
                       ),
-                      title: Text(
-                        user.username,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      onTap: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ChatScreen(otherUser: user),
-                          ),
-                        );
-                      },
                     );
                   },
                 ),
+                const Divider(height: 1),
+                Expanded(
+                  child: _filteredUsers.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.person_search_outlined, size: 64, color: Colors.grey[300]),
+                              const SizedBox(height: 16),
+                              Text(
+                                _allUsers.isEmpty 
+                                  ? 'Bạn chưa có người theo dõi hoặc đang theo dõi ai' 
+                                  : 'Không tìm thấy người dùng nào',
+                                style: const TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount: _filteredUsers.length,
+                          itemBuilder: (context, index) {
+                            final user = _filteredUsers[index];
+                            return ListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              leading: CircleAvatar(
+                                radius: 24,
+                                backgroundImage: user.photoUrl.isNotEmpty
+                                    ? NetworkImage(user.photoUrl)
+                                    : null,
+                                child: user.photoUrl.isEmpty
+                                    ? const Icon(Icons.person, size: 24)
+                                    : null,
+                              ),
+                              title: Text(
+                                user.username,
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              onTap: () {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ChatScreen(otherUser: user),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
     );
   }
 }

@@ -104,6 +104,49 @@ class _ChatListScreenState extends State<ChatListScreen> {
               }
 
               final chat = chats[index - 1];
+              if (chat.isGroup) {
+                return ListTile(
+                  leading: CircleAvatar(
+                    backgroundImage: chat.groupImage.isNotEmpty
+                        ? NetworkImage(chat.groupImage)
+                        : null,
+                    child: chat.groupImage.isEmpty
+                        ? const Icon(Icons.group)
+                        : null,
+                  ),
+                  title: Text(
+                    chat.groupName,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(
+                    chat.lastMessage,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                  trailing: Text(
+                    timeago.format(
+                      chat.lastMessageTime.toDate(),
+                      locale: 'vi',
+                    ),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ChatScreen(
+                          groupChat: chat,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }
+
               return FutureBuilder<UserModel?>(
                 future: _getOtherUser(chat.chatId, currentUser.uid),
                 builder: (context, userSnap) {

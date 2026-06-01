@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -11,14 +12,22 @@ import '../../models/post_model.dart';
 import '../../providers/user_provider.dart';
 import '../../services/chat_service.dart';
 import '../../services/post_service.dart';
+import '../../services/user_service.dart';
 import 'chat_information.dart';
 import 'select_user_screen.dart';
 import 'fullscreen_video_player.dart';
+import '../profile/profile_screen.dart';
+import '../../widgets/post_card.dart';
 
 class ChatScreen extends StatefulWidget {
-  final UserModel otherUser;
+  final UserModel? otherUser;
+  final ChatModel? groupChat;
 
-  const ChatScreen({super.key, required this.otherUser});
+  const ChatScreen({
+    super.key,
+    this.otherUser,
+    this.groupChat,
+  }) : assert(otherUser != null || groupChat != null, 'Must provide either otherUser or groupChat');
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -29,6 +38,30 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scrollController = ScrollController();
   bool _isSending = false;
   final ImagePicker _imagePicker = ImagePicker();
+  final Map<String, UserModel> _userCache = {};
+
+  Future<UserModel?> _getUserInfo(String uid) async {
+    if (_userCache.containsKey(uid)) {
+      return _userCache[uid];
+    }
+    final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+    if (doc.exists) {
+      final user = UserModel.fromDoc(doc);
+      _userCache[uid] = user;
+      return user;
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>> _getGroupMembers() async {
+    if (widget.groupChat == null) return [];
+    final users = await UserService().getUsersByUids(widget.groupChat!.participants);
+    return users.map((u) => {
+      'name': u.username,
+      'avatar': u.photoUrl,
+      'uid': u.uid,
+    }).toList();
+  }
   Stream<List<MessageModel>>? _messagesStream;
   String? _currentUserId;
 
@@ -59,11 +92,19 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = _messageController.text.trim();
     _messageController.clear();
 
-    await ChatService().sendMessage(
-      senderId: user.uid,
-      receiverId: widget.otherUser.uid,
-      text: text,
-    );
+    if (widget.groupChat != null) {
+      await ChatService().sendGroupMessage(
+        senderId: user.uid,
+        chatId: widget.groupChat!.chatId,
+        text: text,
+      );
+    } else {
+      await ChatService().sendMessage(
+        senderId: user.uid,
+        receiverId: widget.otherUser!.uid,
+        text: text,
+      );
+    }
 
     if (mounted) {
       setState(() => _isSending = false);
@@ -111,12 +152,21 @@ class _ChatScreenState extends State<ChatScreen> {
     setState(() => _isSending = true);
 
     try {
-      await ChatService().sendMedia(
-        senderId: user.uid,
-        receiverId: widget.otherUser.uid,
-        filePath: filePath,
-        mediaType: type,
-      );
+      if (widget.groupChat != null) {
+        await ChatService().sendGroupMedia(
+          senderId: user.uid,
+          chatId: widget.groupChat!.chatId,
+          filePath: filePath,
+          mediaType: type,
+        );
+      } else {
+        await ChatService().sendMedia(
+          senderId: user.uid,
+          receiverId: widget.otherUser!.uid,
+          filePath: filePath,
+          mediaType: type,
+        );
+      }
 
       if (mounted) {
         setState(() => _isSending = false);
@@ -187,53 +237,70 @@ class _ChatScreenState extends State<ChatScreen> {
     final currentUser = context.watch<UserProvider>().user;
     if (currentUser != null && (_messagesStream == null || _currentUserId != currentUser.uid)) {
       _currentUserId = currentUser.uid;
-      _messagesStream = ChatService().getMessages(
-        currentUser.uid,
-        widget.otherUser.uid,
-      );
+      if (widget.groupChat != null) {
+        _messagesStream = ChatService().getGroupMessages(widget.groupChat!.chatId);
+      } else {
+        _messagesStream = ChatService().getMessages(
+          currentUser.uid,
+          widget.otherUser!.uid,
+        );
+      }
     }
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         leading: GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ChatInformation(
-                  chatId: widget.otherUser.uid,
-                  chatName: widget.otherUser.username,
-                  chatImage: widget.otherUser.photoUrl,
-                  isGroup: false,
-                  members: [
+          onTap: () async {
+            if (currentUser == null) return;
+            final chatId = widget.groupChat?.chatId ?? ChatService().getChatId(currentUser.uid, widget.otherUser!.uid);
+            final members = widget.groupChat != null
+                ? await _getGroupMembers()
+                : [
                     {
-                      'name': widget.otherUser.username,
-                      'avatar': widget.otherUser.photoUrl,
-                      'uid': widget.otherUser.uid,
+                      'name': widget.otherUser!.username,
+                      'avatar': widget.otherUser!.photoUrl,
+                      'uid': widget.otherUser!.uid,
                     }
-                  ],
-                  otherUser: widget.otherUser,
+                  ];
+            if (context.mounted) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ChatInformation(
+                    chatId: chatId,
+                    chatName: widget.groupChat?.groupName ?? widget.otherUser!.username,
+                    chatImage: widget.groupChat?.groupImage ?? widget.otherUser!.photoUrl,
+                    isGroup: widget.groupChat != null,
+                    members: members,
+                    otherUser: widget.groupChat != null ? null : widget.otherUser,
+                  ),
                 ),
-              ),
-            );
+              );
+            }
           },
           child: Row(
             children: [
               const SizedBox(width: 8),
               CircleAvatar(
                 radius: 18,
-                backgroundImage: widget.otherUser.photoUrl.isNotEmpty
-                    ? NetworkImage(widget.otherUser.photoUrl)
-                    : null,
-                child: widget.otherUser.photoUrl.isEmpty
-                    ? const Icon(Icons.person, size: 18)
+                backgroundImage: widget.groupChat != null
+                    ? (widget.groupChat!.groupImage.isNotEmpty
+                        ? NetworkImage(widget.groupChat!.groupImage)
+                        : null)
+                    : (widget.otherUser!.photoUrl.isNotEmpty
+                        ? NetworkImage(widget.otherUser!.photoUrl)
+                        : null),
+                child: (widget.groupChat != null
+                        ? widget.groupChat!.groupImage.isEmpty
+                        : widget.otherUser!.photoUrl.isEmpty)
+                    ? Icon(widget.groupChat != null ? Icons.group : Icons.person, size: 18)
                     : null,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  widget.otherUser.username,
+                  widget.groupChat?.groupName ?? widget.otherUser!.username,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -243,26 +310,33 @@ class _ChatScreenState extends State<ChatScreen> {
         leadingWidth: 200,
         actions: [
           IconButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ChatInformation(
-                    chatId: widget.otherUser.uid,
-                    chatName: widget.otherUser.username,
-                    chatImage: widget.otherUser.photoUrl,
-                    isGroup: false,
-                    members: [
+            onPressed: () async {
+              if (currentUser == null) return;
+              final chatId = widget.groupChat?.chatId ?? ChatService().getChatId(currentUser.uid, widget.otherUser!.uid);
+              final members = widget.groupChat != null
+                  ? await _getGroupMembers()
+                  : [
                       {
-                        'name': widget.otherUser.username,
-                        'avatar': widget.otherUser.photoUrl,
-                        'uid': widget.otherUser.uid,
+                        'name': widget.otherUser!.username,
+                        'avatar': widget.otherUser!.photoUrl,
+                        'uid': widget.otherUser!.uid,
                       }
-                    ],
-                    otherUser: widget.otherUser,
+                    ];
+              if (context.mounted) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ChatInformation(
+                      chatId: chatId,
+                      chatName: widget.groupChat?.groupName ?? widget.otherUser!.username,
+                      chatImage: widget.groupChat?.groupImage ?? widget.otherUser!.photoUrl,
+                      isGroup: widget.groupChat != null,
+                      members: members,
+                      otherUser: widget.groupChat != null ? null : widget.otherUser,
+                    ),
                   ),
-                ),
-              );
+                );
+              }
             },
             icon: const Icon(Icons.info_outline),
           ),
@@ -272,108 +346,190 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           // ========== DANH SÁCH TIN NHẮN ==========
           Expanded(
-            child: _messagesStream == null
+            child: currentUser == null
                 ? const Center(child: CircularProgressIndicator())
-                : StreamBuilder<List<MessageModel>>(
-                    stream: _messagesStream,
-                    builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+                : StreamBuilder<DocumentSnapshot>(
+                    stream: FirebaseFirestore.instance
+                        .collection('chats')
+                        .doc(widget.groupChat?.chatId ??
+                            ChatService().getChatId(currentUser.uid, widget.otherUser!.uid))
+                        .snapshots(),
+                    builder: (context, chatSnap) {
+                      Timestamp? deleteTime;
+                      if (chatSnap.hasData && chatSnap.data!.exists) {
+                        final data = chatSnap.data!.data() as Map<String, dynamic>?;
+                        if (data != null && data['deletedAt'] != null) {
+                          final deletedAtMap = data['deletedAt'] as Map<String, dynamic>;
+                          if (deletedAtMap.containsKey(currentUser.uid)) {
+                            deleteTime = deletedAtMap[currentUser.uid] as Timestamp?;
+                          }
+                        }
+                      }
 
-                final messages = snapshot.data ?? [];
-                _scrollToBottom();
+                      return _messagesStream == null
+                          ? const Center(child: CircularProgressIndicator())
+                          : StreamBuilder<List<MessageModel>>(
+                              stream: _messagesStream,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return const Center(child: CircularProgressIndicator());
+                                }
 
-                if (messages.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'Bắt đầu trò chuyện với ${widget.otherUser.username}',
-                      style: const TextStyle(color: Colors.grey),
-                    ),
-                  );
-                }
+                                final allMessages = snapshot.data ?? [];
+                                final messages = allMessages.where((msg) {
+                                  if (deleteTime != null) {
+                                    return msg.timestamp.compareTo(deleteTime!) > 0;
+                                  }
+                                  return true;
+                                }).toList();
 
-                return ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  itemCount: messages.length,
-                  itemBuilder: (context, index) {
-                    final message = messages[index];
-                    final isMe = message.senderId == currentUser?.uid;
+                                _scrollToBottom();
 
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        mainAxisAlignment: isMe
-                            ? MainAxisAlignment.end
-                            : MainAxisAlignment.start,
-                        children: [
-                          if (!isMe) ...[
-                            CircleAvatar(
-                              radius: 14,
-                              backgroundImage:
-                              widget.otherUser.photoUrl.isNotEmpty
-                                  ? NetworkImage(widget.otherUser.photoUrl)
-                                  : null,
-                              child: widget.otherUser.photoUrl.isEmpty
-                                  ? const Icon(Icons.person, size: 14)
-                                  : null,
-                            ),
-                            const SizedBox(width: 8),
-                          ],
-                          Column(
-                            crossAxisAlignment: isMe
-                                ? CrossAxisAlignment.end
-                                : CrossAxisAlignment.start,
-                            children: [
-                              if (message.mediaUrl != null && message.mediaUrl!.isNotEmpty)
-                                _buildMediaMessage(message, isMe)
-                              else if (message.sharedPostId != null && message.sharedPostId!.isNotEmpty)
-                                SharedPostMessageItem(postId: message.sharedPostId!)
-                              else
-                                Container(
-                                  constraints: BoxConstraints(
-                                    maxWidth:
-                                    MediaQuery.of(context).size.width * 0.65,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isMe ? Colors.blue : Colors.grey[200],
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(
-                                    message.text,
-                                    style: TextStyle(
-                                      color: isMe ? Colors.white : Colors.black,
+                                if (messages.isEmpty) {
+                                  return Center(
+                                    child: Text(
+                                      'Bắt đầu trò chuyện với ${widget.groupChat?.groupName ?? widget.otherUser!.username}',
+                                      style: const TextStyle(color: Colors.grey),
                                     ),
+                                  );
+                                }
+
+                                return ListView.builder(
+                                  controller: _scrollController,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
                                   ),
-                                ),
-                              const SizedBox(height: 2),
-                              Text(
-                                timeago.format(
-                                  message.timestamp.toDate(),
-                                  locale: 'vi',
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+                                  itemCount: messages.length,
+                                  itemBuilder: (context, index) {
+                                    final message = messages[index];
+                                    final isMe = message.senderId == currentUser.uid;
+
+                                    if (message.isSystem) {
+                                      return Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                                        child: Center(
+                                          child: Text(
+                                            message.text,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                      );
+                                    }
+
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      child: Row(
+                                        mainAxisAlignment: isMe
+                                            ? MainAxisAlignment.end
+                                            : MainAxisAlignment.start,
+                                        children: [
+                                          if (!isMe) ...[
+                                            if (widget.groupChat != null)
+                                              FutureBuilder<UserModel?>(
+                                                future: _getUserInfo(message.senderId),
+                                                builder: (context, snap) {
+                                                  final photoUrl = snap.data?.photoUrl ?? '';
+                                                  return CircleAvatar(
+                                                    radius: 14,
+                                                    backgroundImage: photoUrl.isNotEmpty
+                                                        ? NetworkImage(photoUrl)
+                                                        : null,
+                                                    child: photoUrl.isEmpty
+                                                        ? const Icon(Icons.person, size: 14)
+                                                        : null,
+                                                  );
+                                                },
+                                              )
+                                            else
+                                              CircleAvatar(
+                                                radius: 14,
+                                                backgroundImage: widget.otherUser!.photoUrl.isNotEmpty
+                                                    ? NetworkImage(widget.otherUser!.photoUrl)
+                                                    : null,
+                                                child: widget.otherUser!.photoUrl.isEmpty
+                                                    ? const Icon(Icons.person, size: 14)
+                                                    : null,
+                                              ),
+                                            const SizedBox(width: 8),
+                                          ],
+                                          Column(
+                                            crossAxisAlignment: isMe
+                                                ? CrossAxisAlignment.end
+                                                : CrossAxisAlignment.start,
+                                            children: [
+                                              if (!isMe && widget.groupChat != null)
+                                                FutureBuilder<UserModel?>(
+                                                  future: _getUserInfo(message.senderId),
+                                                  builder: (context, snap) {
+                                                    if (snap.hasData) {
+                                                      return Padding(
+                                                        padding: const EdgeInsets.only(left: 4, bottom: 2),
+                                                        child: Text(
+                                                          snap.data!.username,
+                                                          style: TextStyle(
+                                                            fontSize: 10,
+                                                            fontWeight: FontWeight.bold,
+                                                            color: Colors.grey[600],
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }
+                                                    return const SizedBox.shrink();
+                                                  },
+                                                ),
+                                              if (message.mediaUrl != null && message.mediaUrl!.isNotEmpty)
+                                                _buildMediaMessage(message, isMe)
+                                              else if (message.sharedPostId != null && message.sharedPostId!.isNotEmpty)
+                                                SharedPostMessageItem(postId: message.sharedPostId!)
+                                              else
+                                                Container(
+                                                  constraints: BoxConstraints(
+                                                    maxWidth:
+                                                    MediaQuery.of(context).size.width * 0.65,
+                                                  ),
+                                                  padding: const EdgeInsets.symmetric(
+                                                    horizontal: 14,
+                                                    vertical: 10,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: isMe ? Colors.blue : Colors.grey[200],
+                                                    borderRadius: BorderRadius.circular(20),
+                                                  ),
+                                                  child: Text(
+                                                    message.text,
+                                                    style: TextStyle(
+                                                      color: isMe ? Colors.white : Colors.black,
+                                                    ),
+                                                  ),
+                                                ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                timeago.format(
+                                                  message.timestamp.toDate(),
+                                                  locale: 'vi',
+                                                ),
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  color: Colors.grey,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            );
+                    },
+                  ),
           ),
 
           // ========== INPUT NHẮN TIN ==========
@@ -656,7 +812,21 @@ class _SharedPostMessageItemState extends State<SharedPostMessageItem> {
 
         return GestureDetector(
           onTap: () {
-            // Điều hướng đến bài viết
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProfileScreen(userId: post.ownerId),
+              ),
+            );
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => Scaffold(
+                  appBar: AppBar(title: const Text('Bài viết')),
+                  body: SingleChildScrollView(child: PostCard(post: post)),
+                ),
+              ),
+            );
           },
           child: Container(
             width: MediaQuery.of(context).size.width * 0.65,
