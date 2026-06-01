@@ -98,6 +98,9 @@ class UserService {
 
 
   Stream<UserModel> streamUser(String userId) {
+    if (userId.isEmpty) {
+      return const Stream.empty();
+    }
     return _db
         .collection('users')
         .doc(userId)

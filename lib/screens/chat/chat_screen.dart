@@ -29,16 +29,13 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scrollController = ScrollController();
   bool _isSending = false;
   final ImagePicker _imagePicker = ImagePicker();
-  final Map<String, VideoPlayerController> _videoControllers = {};
+  Stream<List<MessageModel>>? _messagesStream;
+  String? _currentUserId;
 
   @override
   void dispose() {
     _messageController.dispose();
     _scrollController.dispose();
-    // Dispose all video controllers
-    for (var controller in _videoControllers.values) {
-      controller.dispose();
-    }
     super.dispose();
   }
 
@@ -188,6 +185,13 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final currentUser = context.watch<UserProvider>().user;
+    if (currentUser != null && (_messagesStream == null || _currentUserId != currentUser.uid)) {
+      _currentUserId = currentUser.uid;
+      _messagesStream = ChatService().getMessages(
+        currentUser.uid,
+        widget.otherUser.uid,
+      );
+    }
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -268,12 +272,11 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           // ========== DANH SÁCH TIN NHẮN ==========
           Expanded(
-            child: StreamBuilder<List<MessageModel>>(
-              stream: ChatService().getMessages(
-                currentUser?.uid ?? '',
-                widget.otherUser.uid,
-              ),
-              builder: (context, snapshot) {
+            child: _messagesStream == null
+                ? const Center(child: CircularProgressIndicator())
+                : StreamBuilder<List<MessageModel>>(
+                    stream: _messagesStream,
+                    builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -329,7 +332,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               if (message.mediaUrl != null && message.mediaUrl!.isNotEmpty)
                                 _buildMediaMessage(message, isMe)
                               else if (message.sharedPostId != null && message.sharedPostId!.isNotEmpty)
-                                _buildSharedPostMessage(message, isMe)
+                                SharedPostMessageItem(postId: message.sharedPostId!)
                               else
                                 Container(
                                   constraints: BoxConstraints(
@@ -496,85 +499,134 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: _buildVideoPlayer(message.mediaUrl!),
+          child: ChatVideoPlayer(videoUrl: message.mediaUrl!),
         ),
       );
     }
   }
 
-  Widget _buildVideoPlayer(String videoUrl) {
+}
+
+class ChatVideoPlayer extends StatefulWidget {
+  final String videoUrl;
+
+  const ChatVideoPlayer({super.key, required this.videoUrl});
+
+  @override
+  State<ChatVideoPlayer> createState() => _ChatVideoPlayerState();
+}
+
+class _ChatVideoPlayerState extends State<ChatVideoPlayer> {
+  VideoPlayerController? _controller;
+  bool _isInitialized = false;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeController();
+  }
+
+  Future<void> _initializeController() async {
+    try {
+      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+      await _controller!.initialize();
+      if (mounted) {
+        setState(() {
+          _isInitialized = true;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_hasError) {
+      return Container(
+        width: double.infinity,
+        height: 250,
+        color: Colors.grey[300],
+        child: const Icon(Icons.error),
+      );
+    }
+
+    if (!_isInitialized || _controller == null) {
+      return Container(
+        width: double.infinity,
+        height: 250,
+        color: Colors.grey[300],
+        child: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => FullscreenVideoPlayer(videoUrl: videoUrl),
+            builder: (_) => FullscreenVideoPlayer(videoUrl: widget.videoUrl),
           ),
         );
       },
-      child: FutureBuilder<VideoPlayerController>(
-        future: _getOrCreateVideoController(videoUrl),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Container(
-              width: double.infinity,
-              height: 250,
-              color: Colors.grey[300],
-              child: const Center(
-                child: CircularProgressIndicator(),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AspectRatio(
+            aspectRatio: _controller!.value.aspectRatio,
+            child: VideoPlayer(_controller!),
+          ),
+          Container(
+            color: Colors.black.withOpacity(0.3),
+            child: const Center(
+              child: Icon(
+                Icons.play_circle_filled,
+                color: Colors.white,
+                size: 50,
               ),
-            );
-          }
-
-          if (!snapshot.hasData) {
-            return Container(
-              width: double.infinity,
-              height: 250,
-              color: Colors.grey[300],
-              child: const Icon(Icons.error),
-            );
-          }
-
-          final controller = snapshot.data!;
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              AspectRatio(
-                aspectRatio: controller.value.aspectRatio,
-                child: VideoPlayer(controller),
-              ),
-              Container(
-                color: Colors.black.withOpacity(0.3),
-                child: const Center(
-                  child: Icon(
-                    Icons.play_circle_filled,
-                    color: Colors.white,
-                    size: 50,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }
+}
 
-  Future<VideoPlayerController> _getOrCreateVideoController(
-      String videoUrl) async {
-    if (_videoControllers.containsKey(videoUrl)) {
-      return _videoControllers[videoUrl]!;
-    }
+class SharedPostMessageItem extends StatefulWidget {
+  final String postId;
 
-    final controller = VideoPlayerController.networkUrl(Uri.parse(videoUrl));
-    await controller.initialize();
-    _videoControllers[videoUrl] = controller;
-    return controller;
+  const SharedPostMessageItem({super.key, required this.postId});
+
+  @override
+  State<SharedPostMessageItem> createState() => _SharedPostMessageItemState();
+}
+
+class _SharedPostMessageItemState extends State<SharedPostMessageItem> {
+  late Future<PostModel?> _postFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _postFuture = PostService().getPostById(widget.postId);
   }
 
-  Widget _buildSharedPostMessage(MessageModel message, bool isMe) {
+  @override
+  Widget build(BuildContext context) {
     return FutureBuilder<PostModel?>(
-      future: PostService().getPostById(message.sharedPostId!),
+      future: _postFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Container(
@@ -605,7 +657,6 @@ class _ChatScreenState extends State<ChatScreen> {
         return GestureDetector(
           onTap: () {
             // Điều hướng đến bài viết
-            // Có thể mở profile của người đăng và scroll đến bài viết
           },
           child: Container(
             width: MediaQuery.of(context).size.width * 0.65,

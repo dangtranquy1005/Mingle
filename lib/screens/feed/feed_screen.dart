@@ -129,6 +129,9 @@ class _FeedScreenState extends State<FeedScreen> {
                 );
               },
             ),
+            const SliverToBoxAdapter(
+              child: SizedBox(height: 100),
+            ),
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import 'dart:io';
 import '../models/message_model.dart';
 import 'storage_service.dart';
+import 'notification_service.dart';
 
 class ChatService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -47,6 +48,21 @@ class ChatService {
       'lastMessageTime': Timestamp.now(),
       'lastSenderId': senderId,
     }, SetOptions(merge: true));
+
+    // Trigger push notification
+    try {
+      final senderSnap = await _db.collection('users').doc(senderId).get();
+      final senderName = senderSnap.exists
+          ? (senderSnap.data()?['username'] ?? 'Người dùng')
+          : 'Người dùng';
+      await NotificationService().sendFcmPushNotification(
+        toUserId: receiverId,
+        title: senderName,
+        body: text,
+      );
+    } catch (e) {
+      print('Error sending FCM notification for text message: $e');
+    }
   }
 
   Future<void> sendMedia({
@@ -101,6 +117,21 @@ class ChatService {
         'lastMessageTime': Timestamp.now(),
         'lastSenderId': senderId,
       }, SetOptions(merge: true));
+
+      // Trigger push notification
+      try {
+        final senderSnap = await _db.collection('users').doc(senderId).get();
+        final senderName = senderSnap.exists
+            ? (senderSnap.data()?['username'] ?? 'Người dùng')
+            : 'Người dùng';
+        await NotificationService().sendFcmPushNotification(
+          toUserId: receiverId,
+          title: senderName,
+          body: 'Đã gửi một $displayText',
+        );
+      } catch (e) {
+        print('Error sending FCM notification for media: $e');
+      }
     } catch (e) {
       throw Exception('Lỗi gửi media: $e');
     }
@@ -138,6 +169,21 @@ class ChatService {
         'lastMessageTime': Timestamp.now(),
         'lastSenderId': senderId,
       }, SetOptions(merge: true));
+
+      // Trigger push notification
+      try {
+        final senderSnap = await _db.collection('users').doc(senderId).get();
+        final senderName = senderSnap.exists
+            ? (senderSnap.data()?['username'] ?? 'Người dùng')
+            : 'Người dùng';
+        await NotificationService().sendFcmPushNotification(
+          toUserId: receiverId,
+          title: senderName,
+          body: 'Đã chia sẻ một bài viết',
+        );
+      } catch (e) {
+        print('Error sending FCM notification for shared post: $e');
+      }
     } catch (e) {
       throw Exception('Lỗi chia sẻ bài viết: $e');
     }

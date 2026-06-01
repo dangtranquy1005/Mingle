@@ -19,6 +19,11 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (userId.isEmpty) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     final currentUser = context.watch<UserProvider>().user;
     final isMyProfile = currentUser?.uid == userId;
     final tabCount = isMyProfile ? 2 : 1;
