@@ -35,7 +35,6 @@ class ChatInformation extends StatefulWidget {
 }
 
 class _ChatInformationState extends State<ChatInformation> {
-  bool isBlocked = false;
   String? _groupImageUrl;
   String? _createdBy;
   Stream<DocumentSnapshot>? _chatStream;
@@ -107,22 +106,7 @@ class _ChatInformationState extends State<ChatInformation> {
                     );
                   },
                 ),
-                _buildOptionTile(
-                  icon: Icons.block,
-                  title: 'Chặn',
-                  subtitle: 'Bạn sẽ không nhận được tin nhắn từ người này',
-                  value: isBlocked,
-                  onChanged: (value) {
-                    setState(() => isBlocked = value);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          value ? 'Đã chặn người dùng' : 'Đã bỏ chặn người dùng',
-                        ),
-                      ),
-                    );
-                  },
-                ),
+
               ],
               _buildOptionTile(
                 icon: Icons.delete_outline,
