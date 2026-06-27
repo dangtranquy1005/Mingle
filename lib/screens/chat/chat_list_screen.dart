@@ -106,13 +106,20 @@ class _ChatListScreenState extends State<ChatListScreen> {
               final chat = chats[index - 1];
               if (chat.isGroup) {
                 return ListTile(
-                  leading: CircleAvatar(
-                    backgroundImage: chat.groupImage.isNotEmpty
-                        ? NetworkImage(chat.groupImage)
-                        : null,
-                    child: chat.groupImage.isEmpty
-                        ? const Icon(Icons.group)
-                        : null,
+                  leading: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black, width: 1.5),
+                    ),
+                    child: CircleAvatar(
+                      backgroundColor: Colors.grey[200],
+                      backgroundImage: chat.groupImage.isNotEmpty
+                          ? NetworkImage(chat.groupImage)
+                          : null,
+                      child: chat.groupImage.isEmpty
+                          ? const Icon(Icons.group, color: Colors.black)
+                          : null,
+                    ),
                   ),
                   title: Text(
                     chat.groupName,
@@ -159,13 +166,20 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
                   final otherUser = userSnap.data!;
                   return ListTile(
-                    leading: CircleAvatar(
-                      backgroundImage: otherUser.photoUrl.isNotEmpty
-                          ? NetworkImage(otherUser.photoUrl)
-                          : null,
-                      child: otherUser.photoUrl.isEmpty
-                          ? const Icon(Icons.person)
-                          : null,
+                    leading: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black, width: 1.5),
+                      ),
+                      child: CircleAvatar(
+                        backgroundColor: Colors.grey[200],
+                        backgroundImage: otherUser.photoUrl.isNotEmpty
+                            ? NetworkImage(otherUser.photoUrl)
+                            : null,
+                        child: otherUser.photoUrl.isEmpty
+                            ? const Icon(Icons.person, color: Colors.black)
+                            : null,
+                      ),
                     ),
                     title: Text(
                       otherUser.username,
@@ -276,15 +290,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Colors.grey[300]!,
-                                    width: 2,
+                                    color: Colors.black,
+                                    width: 1.5,
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 4,
-                                    ),
-                                  ],
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(40),
@@ -294,14 +302,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                           fit: BoxFit.cover,
                                           errorBuilder: (context, error, stackTrace) {
                                             return Container(
-                                              color: Colors.grey[300],
-                                              child: const Icon(Icons.person, size: 40),
+                                              color: Colors.grey[200],
+                                              child: const Icon(Icons.person, size: 40, color: Colors.black),
                                             );
                                           },
                                         )
                                       : Container(
-                                          color: Colors.grey[300],
-                                          child: const Icon(Icons.person, size: 40),
+                                          color: Colors.grey[200],
+                                          child: const Icon(Icons.person, size: 40, color: Colors.black),
                                         ),
                                 ),
                               ),
@@ -313,10 +321,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                   height: 24,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Colors.blue,
+                                    color: Colors.black,
                                     border: Border.all(
                                       color: Colors.white,
-                                      width: 2,
+                                      width: 1.5,
                                     ),
                                   ),
                                   child: const Icon(

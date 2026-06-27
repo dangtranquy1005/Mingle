@@ -81,7 +81,9 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
       height: MediaQuery.of(context).size.height * 0.7,
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(
+          top: BorderSide(color: Colors.black, width: 2.5),
+        ),
       ),
       child: Column(
         children: [
@@ -95,17 +97,17 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
                   'Chia sẻ bài viết',
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(Icons.close),
+                  child: const Icon(Icons.close, color: Colors.black),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1),
+          const Divider(height: 2, thickness: 2, color: Colors.black),
 
           // Users List
           Expanded(
@@ -113,12 +115,12 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
               future: _usersFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(child: CircularProgressIndicator(color: Colors.black));
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return const Center(
-                    child: Text('Không có người dùng nào'),
+                    child: Text('Không có người dùng nào', style: TextStyle(fontWeight: FontWeight.bold)),
                   );
                 }
 
@@ -129,21 +131,28 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
                   itemBuilder: (context, index) {
                     final user = users[index];
                     return ListTile(
-                      leading: CircleAvatar(
-                        backgroundImage: user.photoUrl.isNotEmpty
-                            ? NetworkImage(user.photoUrl)
-                            : null,
-                        child: user.photoUrl.isEmpty
-                            ? const Icon(Icons.person)
-                            : null,
+                      leading: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.black, width: 1.5),
+                        ),
+                        child: CircleAvatar(
+                          backgroundColor: Colors.grey[200],
+                          backgroundImage: user.photoUrl.isNotEmpty
+                              ? NetworkImage(user.photoUrl)
+                              : null,
+                          child: user.photoUrl.isEmpty
+                              ? const Icon(Icons.person, color: Colors.black)
+                              : null,
+                        ),
                       ),
-                      title: Text(user.username),
-                      subtitle: Text(user.email),
+                      title: Text(user.username, style: const TextStyle(fontWeight: FontWeight.w900)),
+                      subtitle: Text(user.email, style: const TextStyle(fontSize: 12)),
                       trailing: _isSharing
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
                             )
                           : null,
                       onTap: _isSharing ? null : () => _shareToUser(user),

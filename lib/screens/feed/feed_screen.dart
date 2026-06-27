@@ -54,7 +54,7 @@ class _FeedScreenState extends State<FeedScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Instagay',
+          'Instagray',
           style: TextStyle(
             fontFamily: 'serif',
             fontWeight: FontWeight.bold,

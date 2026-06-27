@@ -35,9 +35,13 @@ class MyApp extends StatelessWidget {
         title: 'Instagray',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.black,
-            brightness: Brightness.light,
+          colorScheme: const ColorScheme.light(
+            primary: Colors.black,
+            onPrimary: Colors.white,
+            secondary: Colors.black,
+            onSecondary: Colors.white,
+            surface: Colors.white,
+            onSurface: Colors.black,
           ),
           useMaterial3: true,
           fontFamily: 'sans-serif',
@@ -46,8 +50,28 @@ class MyApp extends StatelessWidget {
             foregroundColor: Colors.black,
             elevation: 0,
             centerTitle: false,
+            titleTextStyle: TextStyle(
+              color: Colors.black,
+              fontSize: 20,
+              fontWeight: FontWeight.w900, // Extra bold for Neo-Brutalism
+            ),
+            shape: Border(
+              bottom: BorderSide(color: Colors.black, width: 2),
+            ),
           ),
           scaffoldBackgroundColor: Colors.white,
+          dividerTheme: const DividerThemeData(
+            color: Colors.black,
+            thickness: 2,
+            space: 2,
+          ),
+          tabBarTheme: TabBarTheme(
+            indicatorColor: Colors.black,
+            labelColor: Colors.black,
+            unselectedLabelColor: Colors.grey[600],
+            indicatorSize: TabBarIndicatorSize.tab,
+            labelStyle: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         home: const AuthWrapper(),
       ),

@@ -185,30 +185,37 @@ class _ChatScreenState extends State<ChatScreen> {
   void _showMediaOptions() {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+      ),
       builder: (context) => Container(
         padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Colors.black, width: 2.5)),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.image, color: Colors.blue),
-              title: const Text('Chọn ảnh'),
+              leading: const Icon(Icons.image_outlined, color: Colors.black),
+              title: const Text('Chọn ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage();
               },
             ),
             ListTile(
-              leading: const Icon(Icons.video_library, color: Colors.blue),
-              title: const Text('Chọn video'),
+              leading: const Icon(Icons.video_library_outlined, color: Colors.black),
+              title: const Text('Chọn video', style: TextStyle(fontWeight: FontWeight.bold)),
               onTap: () {
                 Navigator.pop(context);
                 _pickVideo();
               },
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.blue),
-              title: const Text('Chụp ảnh'),
+              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black),
+              title: const Text('Chụp ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
               onTap: () async {
                 Navigator.pop(context);
                 try {
@@ -498,13 +505,15 @@ class _ChatScreenState extends State<ChatScreen> {
                                                     vertical: 10,
                                                   ),
                                                   decoration: BoxDecoration(
-                                                    color: isMe ? Colors.blue : Colors.grey[200],
-                                                    borderRadius: BorderRadius.circular(20),
+                                                    color: isMe ? Colors.black : Colors.white,
+                                                    border: Border.all(color: Colors.black, width: 1.5),
+                                                    borderRadius: BorderRadius.zero,
                                                   ),
                                                   child: Text(
                                                     message.text,
                                                     style: TextStyle(
                                                       color: isMe ? Colors.white : Colors.black,
+                                                      fontWeight: FontWeight.bold,
                                                     ),
                                                   ),
                                                 ),
@@ -534,18 +543,18 @@ class _ChatScreenState extends State<ChatScreen> {
 
           // ========== INPUT NHẮN TIN ==========
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
-                top: BorderSide(color: Colors.grey[300]!, width: 1),
+                top: BorderSide(color: Colors.black, width: 2),
               ),
             ),
             child: Padding(
               padding: const EdgeInsets.only(
                 left: 8,
                 right: 8,
-                top: 8,
-                bottom: 8,
+                top: 10,
+                bottom: 10,
               ),
               child: Row(
                 children: [
@@ -553,7 +562,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     onPressed: _isSending ? null : _showMediaOptions,
                     icon: Icon(
                       Icons.add_circle_outline,
-                      color: _isSending ? Colors.grey : Colors.blue,
+                      color: _isSending ? Colors.grey : Colors.black,
                       size: 28,
                     ),
                   ),
@@ -563,15 +572,23 @@ class _ChatScreenState extends State<ChatScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendMessage(),
                       maxLines: null,
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         hintText: 'Nhắn tin...',
                         filled: true,
-                        fillColor: Colors.grey[100],
+                        fillColor: Colors.white,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: Colors.black, width: 2),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: Colors.black, width: 2),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: Colors.black, width: 2.5),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 10,
                         ),
@@ -583,7 +600,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     onPressed: _isSending ? null : _sendMessage,
                     icon: Icon(
                       Icons.send,
-                      color: _isSending ? Colors.grey : Colors.blue,
+                      color: _isSending ? Colors.grey : Colors.black,
                     ),
                   ),
                 ],
@@ -605,14 +622,11 @@ class _ChatScreenState extends State<ChatScreen> {
           maxWidth: MediaQuery.of(context).size.width * 0.65,
         ),
         decoration: BoxDecoration(
-          color: isMe ? Colors.blue : Colors.grey[200],
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isMe ? Colors.blue : Colors.grey[300]!,
-          ),
+          color: isMe ? Colors.black : Colors.white,
+          border: Border.all(color: Colors.black, width: 2),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: Image.network(
             message.mediaUrl!,
             fit: BoxFit.cover,
@@ -625,7 +639,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 height: 250,
                 color: Colors.grey[300],
                 child: const Center(
-                  child: CircularProgressIndicator(),
+                  child: CircularProgressIndicator(color: Colors.black),
                 ),
               );
             },
@@ -648,13 +662,10 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         decoration: BoxDecoration(
           color: Colors.black,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: Colors.grey[300]!,
-          ),
+          border: Border.all(color: Colors.black, width: 2),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: ChatVideoPlayer(videoUrl: message.mediaUrl!),
         ),
       );
@@ -832,8 +843,15 @@ class _SharedPostMessageItemState extends State<SharedPostMessageItem> {
             width: MediaQuery.of(context).size.width * 0.65,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey[300]!),
+              borderRadius: BorderRadius.zero,
+              border: Border.all(color: Colors.black, width: 2),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black,
+                  offset: Offset(3, 3),
+                  blurRadius: 0,
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

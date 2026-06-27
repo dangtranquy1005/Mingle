@@ -125,7 +125,7 @@ class _FullscreenVideoPlayerState extends State<FullscreenVideoPlayer> {
                               _controller,
                               allowScrubbing: true,
                               colors: VideoProgressColors(
-                                playedColor: Colors.blue,
+                                playedColor: Colors.white,
                                 bufferedColor: Colors.grey,
                                 backgroundColor: Colors.grey.withOpacity(0.3),
                               ),

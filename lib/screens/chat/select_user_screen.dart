@@ -84,12 +84,16 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
               onChanged: _filterUsers,
               decoration: InputDecoration(
                 hintText: 'Tìm kiếm người dùng...',
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search, color: Colors.black),
                 filled: true,
-                fillColor: Colors.grey[100],
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+                fillColor: Colors.white,
+                enabledBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 2),
+                ),
+                focusedBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 3),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
               ),
@@ -102,13 +106,19 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
           : Column(
               children: [
                 ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: Colors.blue,
-                    child: Icon(Icons.group_add, color: Colors.white),
+                  leading: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black, width: 1.5),
+                    ),
+                    child: const CircleAvatar(
+                      backgroundColor: Colors.black,
+                      child: Icon(Icons.group_add, color: Colors.white),
+                    ),
                   ),
                   title: const Text(
                     'Tạo nhóm mới',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
                   ),
                   onTap: () {
                     Navigator.pushReplacement(
@@ -119,7 +129,7 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
                     );
                   },
                 ),
-                const Divider(height: 1),
+                const Divider(height: 2, thickness: 2, color: Colors.black),
                 Expanded(
                   child: _filteredUsers.isEmpty
                       ? Center(
@@ -143,14 +153,20 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
                             final user = _filteredUsers[index];
                             return ListTile(
                               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                              leading: CircleAvatar(
-                                radius: 24,
-                                backgroundImage: user.photoUrl.isNotEmpty
-                                    ? NetworkImage(user.photoUrl)
-                                    : null,
-                                child: user.photoUrl.isEmpty
-                                    ? const Icon(Icons.person, size: 24)
-                                    : null,
+                              leading: Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.black, width: 1.5),
+                                ),
+                                child: CircleAvatar(
+                                  radius: 24,
+                                  backgroundImage: user.photoUrl.isNotEmpty
+                                      ? NetworkImage(user.photoUrl)
+                                      : null,
+                                  child: user.photoUrl.isEmpty
+                                      ? const Icon(Icons.person, size: 24)
+                                      : null,
+                                ),
                               ),
                               title: Text(
                                 user.username,

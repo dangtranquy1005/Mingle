@@ -88,13 +88,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ? const SizedBox(
               height: 16,
               width: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
             )
                 : const Text(
               'Lưu',
               style: TextStyle(
-                color: Colors.blue,
-                fontWeight: FontWeight.bold,
+                color: Colors.black,
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
               ),
             ),
           ),
@@ -109,30 +110,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               onTap: _pickAvatar,
               child: Stack(
                 children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundImage: _newAvatar != null
-                        ? FileImage(_newAvatar!)
-                        : (user?.photoUrl.isNotEmpty == true
-                        ? NetworkImage(user!.photoUrl) as ImageProvider
-                        : null),
-                    child: user?.photoUrl.isEmpty == true && _newAvatar == null
-                        ? const Icon(Icons.person, size: 50)
-                        : null,
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black, width: 2),
+                    ),
+                    child: CircleAvatar(
+                      radius: 50,
+                      backgroundColor: Colors.grey[200],
+                      backgroundImage: _newAvatar != null
+                          ? FileImage(_newAvatar!)
+                          : (user?.photoUrl.isNotEmpty == true
+                          ? NetworkImage(user!.photoUrl) as ImageProvider
+                          : null),
+                      child: user?.photoUrl.isEmpty == true && _newAvatar == null
+                          ? const Icon(Icons.person, size: 50, color: Colors.black)
+                          : null,
+                    ),
                   ),
                   Positioned(
                     bottom: 0,
                     right: 0,
                     child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Colors.blue,
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
                         shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black, width: 1.5),
                       ),
                       child: const Icon(
                         Icons.camera_alt,
-                        color: Colors.white,
-                        size: 18,
+                        color: Colors.black,
+                        size: 16,
                       ),
                     ),
                   ),
@@ -140,24 +149,40 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             const Text(
               'Đổi ảnh đại diện',
-              style: TextStyle(color: Colors.blue),
+              style: TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.w900,
+                decoration: TextDecoration.underline,
+              ),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
 
             // Bio
             TextField(
               controller: _bioController,
               maxLines: 3,
               maxLength: 150,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'Giới thiệu bản thân',
+                labelStyle: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
                 hintText: 'Viết gì đó về bạn...',
+                filled: true,
+                fillColor: Colors.white,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 2.5),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 2.5),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 3),
                 ),
               ),
             ),

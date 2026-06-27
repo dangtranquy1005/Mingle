@@ -103,210 +103,252 @@ class _PostCardState extends State<PostCard> {
           _videoController!.pause();
         }
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ========== HEADER ==========
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => ProfileScreen(userId: widget.post.ownerId),
-                  )),
-                  child: CircleAvatar(
-                    radius: 18,
-                    backgroundImage: widget.post.userPhotoUrl.isNotEmpty
-                        ? CachedNetworkImageProvider(widget.post.userPhotoUrl)
-                        : null,
-                    child: widget.post.userPhotoUrl.isEmpty
-                        ? const Icon(Icons.person) : null,
-                  ),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.black, width: 2.5),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black,
+              offset: Offset(4, 4),
+              blurRadius: 0,
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ========== HEADER ==========
+            Container(
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Colors.black, width: 2),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  GestureDetector(
                     onTap: () => Navigator.push(context, MaterialPageRoute(
                       builder: (_) => ProfileScreen(userId: widget.post.ownerId),
                     )),
-                    child: Text(
-                      widget.post.username,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-                if (currentUser?.uid == widget.post.ownerId)
-                  PopupMenuButton(
-                    itemBuilder: (_) => [
-                      const PopupMenuItem(value: 'delete', child: Text('Xóa bài')),
-                    ],
-                    onSelected: (value) {
-                      if (value == 'delete') PostService().deletePost(widget.post.postId);
-                    },
-                  ),
-              ],
-            ),
-          ),
-
-          // ========== MEDIA (ảnh hoặc video) ==========
-          GestureDetector(
-            onDoubleTap: () => _handleDoubleTapLike(currentUser?.uid, isLiked),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                if (widget.post.isVideo)
-                  _buildVideoPlayer()
-                else
-                  _buildImageCarousel(currentUser),
-
-                // Hiệu ứng thả tim
-                if (_showHeart)
-                  TweenAnimationBuilder(
-                    duration: const Duration(milliseconds: 300),
-                    tween: Tween<double>(begin: 0.5, end: 1.2),
-                    builder: (context, val, child) => Transform.scale(
-                      scale: val,
-                      child: const Icon(
-                        Icons.favorite,
-                        color: Colors.white,
-                        size: 100,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black, width: 1.5),
+                      ),
+                      child: CircleAvatar(
+                        radius: 18,
+                        backgroundImage: widget.post.userPhotoUrl.isNotEmpty
+                            ? CachedNetworkImageProvider(widget.post.userPhotoUrl)
+                            : null,
+                        child: widget.post.userPhotoUrl.isEmpty
+                            ? const Icon(Icons.person, color: Colors.black) : null,
                       ),
                     ),
                   ),
-              ],
-            ),
-          ),
-
-          // ========== ACTION BUTTONS ==========
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(
-              children: [
-                IconButton(
-                  onPressed: () {
-                    if (currentUser != null) {
-                      PostService().likePost(
-                        postId: widget.post.postId,
-                        userId: currentUser.uid,
-                        isLiked: isLiked,
-                      );
-                    }
-                  },
-                  icon: Icon(
-                    isLiked ? Icons.favorite : Icons.favorite_border,
-                    color: isLiked ? Colors.red : Colors.black,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(
-                    builder: (_) => CommentScreen(post: widget.post),
-                  )),
-                  icon: const Icon(Icons.chat_bubble_outline),
-                ),
-                IconButton(
-                  onPressed: () => _showShareBottomSheet(context, currentUser?.uid),
-                  icon: const Icon(Icons.ios_share),
-                ),
-                const Spacer(),
-                
-                // Chỉ số ảnh (nếu nhiều ảnh)
-                if (widget.post.isMultiple && !widget.post.isVideo)
-                  Text(
-                    '${_currentImageIndex + 1}/${widget.post.mediaUrls.length}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                  
-                const Spacer(),
-                
-                // Nút Save/Bookmark
-                IconButton(
-                  onPressed: () {
-                    if (currentUser != null) {
-                      if (isSaved) {
-                        UserService().unsavePost(currentUser.uid, widget.post.postId);
-                      } else {
-                        UserService().savePost(currentUser.uid, widget.post.postId);
-                      }
-                      // Cập nhật lại UI user provider locally
-                      context.read<UserProvider>().loadUser();
-                    }
-                  },
-                  icon: Icon(
-                    isSaved ? Icons.bookmark : Icons.bookmark_border,
-                    color: Colors.black,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // ========== LƯỢT LIKE ==========
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              '${widget.post.likeCount} lượt thích',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-
-          // ========== SỐ LƯỢNG BÌNH LUẬN ==========
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-            child: StreamBuilder<List<CommentModel>>(
-              stream: PostService().getComments(widget.post.postId),
-              builder: (context, snapshot) {
-                final commentCount = snapshot.data?.length ?? 0;
-                return GestureDetector(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => CommentScreen(post: widget.post),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => ProfileScreen(userId: widget.post.ownerId),
+                      )),
+                      child: Text(
+                        widget.post.username,
+                        style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black),
+                      ),
                     ),
                   ),
-                  child: Text(
-                    commentCount > 0
-                        ? 'Xem tất cả $commentCount bình luận'
-                        : 'Chưa có bình luận nào',
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
+                  if (currentUser?.uid == widget.post.ownerId)
+                    PopupMenuButton(
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(value: 'delete', child: Text('Xóa bài')),
+                      ],
+                      onSelected: (value) {
+                        if (value == 'delete') PostService().deletePost(widget.post.postId);
+                      },
                     ),
-                  ),
-                );
-              },
+                ],
+              ),
             ),
-          ),
 
-          // ========== MÔ TẢ ==========
-          if (widget.post.description.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: RichText(
-                text: TextSpan(
-                  style: const TextStyle(color: Colors.black),
+            // ========== MEDIA (ảnh hoặc video) ==========
+            GestureDetector(
+              onDoubleTap: () => _handleDoubleTapLike(currentUser?.uid, isLiked),
+              child: Container(
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: Colors.black, width: 2),
+                  ),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    TextSpan(
-                      text: '${widget.post.username} ',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    TextSpan(text: widget.post.description),
+                    if (widget.post.isVideo)
+                      _buildVideoPlayer()
+                    else
+                      _buildImageCarousel(currentUser),
+
+                    // Hiệu ứng thả tim
+                    if (_showHeart)
+                      TweenAnimationBuilder(
+                        duration: const Duration(milliseconds: 300),
+                        tween: Tween<double>(begin: 0.5, end: 1.2),
+                        builder: (context, val, child) => Transform.scale(
+                          scale: val,
+                          child: const Icon(
+                            Icons.favorite,
+                            color: Colors.white,
+                            size: 100,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
             ),
 
-          // ========== THỜI GIAN ==========
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Text(
-              timeago.format(widget.post.timestamp.toDate(), locale: 'vi'),
-              style: const TextStyle(color: Colors.grey, fontSize: 12),
-            ),
-          ),
+            // ========== ACTION BUTTONS ==========
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      if (currentUser != null) {
+                        PostService().likePost(
+                          postId: widget.post.postId,
+                          userId: currentUser.uid,
+                          isLiked: isLiked,
+                        );
+                      }
+                    },
+                    icon: Icon(
+                      isLiked ? Icons.favorite : Icons.favorite_border,
+                      color: Colors.black,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => CommentScreen(post: widget.post),
+                    )),
+                    icon: const Icon(Icons.chat_bubble_outline, color: Colors.black),
+                  ),
+                  IconButton(
+                    onPressed: () => _showShareBottomSheet(context, currentUser?.uid),
+                    icon: const Icon(Icons.ios_share, color: Colors.black),
+                  ),
+                  const Spacer(),
 
-          const Divider(height: 8),
-        ],
+                  // Chỉ số ảnh (nếu nhiều ảnh)
+                  if (widget.post.isMultiple && !widget.post.isVideo)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        border: Border.all(color: Colors.black, width: 1.5),
+                      ),
+                      child: Text(
+                        '${_currentImageIndex + 1}/${widget.post.mediaUrls.length}',
+                        style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+
+                  const Spacer(),
+
+                  // Nút Save/Bookmark
+                  IconButton(
+                    onPressed: () {
+                      if (currentUser != null) {
+                        if (isSaved) {
+                          UserService().unsavePost(currentUser.uid, widget.post.postId);
+                        } else {
+                          UserService().savePost(currentUser.uid, widget.post.postId);
+                        }
+                        // Cập nhật lại UI user provider locally
+                        context.read<UserProvider>().loadUser();
+                      }
+                    },
+                    icon: Icon(
+                      isSaved ? Icons.bookmark : Icons.bookmark_border,
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const Divider(color: Colors.black, thickness: 1.5, height: 1.5),
+
+            // ========== CONTENT AREA (padded) ==========
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ========== LƯỢT LIKE ==========
+                  Text(
+                    '${widget.post.likeCount} lượt thích',
+                    style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black, fontSize: 14),
+                  ),
+                  const SizedBox(height: 6),
+
+                  // ========== MÔ TẢ ==========
+                  if (widget.post.description.isNotEmpty)
+                    RichText(
+                      text: TextSpan(
+                        style: const TextStyle(color: Colors.black, fontSize: 13.5),
+                        children: [
+                          TextSpan(
+                            text: '${widget.post.username} ',
+                            style: const TextStyle(fontWeight: FontWeight.w900),
+                          ),
+                          TextSpan(text: widget.post.description),
+                        ],
+                      ),
+                    ),
+
+                  const SizedBox(height: 6),
+
+                  // ========== SỐ LƯỢNG BÌNH LUẬN ==========
+                  StreamBuilder<List<CommentModel>>(
+                    stream: PostService().getComments(widget.post.postId),
+                    builder: (context, snapshot) {
+                      final commentCount = snapshot.data?.length ?? 0;
+                      return GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CommentScreen(post: widget.post),
+                          ),
+                        ),
+                        child: Text(
+                          commentCount > 0
+                              ? 'Xem tất cả $commentCount bình luận'
+                              : 'Chưa có bình luận nào',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  // ========== THỜI GIAN ==========
+                  Text(
+                    timeago.format(widget.post.timestamp.toDate(), locale: 'vi'),
+                    style: const TextStyle(color: Colors.grey, fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

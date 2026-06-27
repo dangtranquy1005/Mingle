@@ -48,13 +48,20 @@ class ActivityScreen extends StatelessWidget {
                       builder: (_) => ProfileScreen(userId: notif.fromUserId),
                     ),
                   ),
-                  child: CircleAvatar(
-                    backgroundImage: notif.fromUserPhotoUrl.isNotEmpty
-                        ? CachedNetworkImageProvider(notif.fromUserPhotoUrl)
-                        : null,
-                    child: notif.fromUserPhotoUrl.isEmpty
-                        ? const Icon(Icons.person)
-                        : null,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black, width: 1.5),
+                    ),
+                    child: CircleAvatar(
+                      backgroundColor: Colors.grey[200],
+                      backgroundImage: notif.fromUserPhotoUrl.isNotEmpty
+                          ? CachedNetworkImageProvider(notif.fromUserPhotoUrl)
+                          : null,
+                      child: notif.fromUserPhotoUrl.isEmpty
+                          ? const Icon(Icons.person, color: Colors.black)
+                          : null,
+                    ),
                   ),
                 ),
                 title: RichText(
@@ -63,7 +70,7 @@ class ActivityScreen extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: '${notif.fromUsername} ',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontWeight: FontWeight.w900),
                       ),
                       TextSpan(
                         text: _getNotificationText(notif.type),
@@ -77,7 +84,7 @@ class ActivityScreen extends StatelessWidget {
                 ),
                 subtitle: Text(
                   timeago.format(notif.timestamp.toDate(), locale: 'vi'),
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 trailing: _buildTrailing(notif),
                 onTap: () {
@@ -110,23 +117,40 @@ class ActivityScreen extends StatelessWidget {
 
   Widget? _buildTrailing(NotificationModel notif) {
     if (notif.type == 'follow') {
-      return ElevatedButton(
-        onPressed: () {
+      return GestureDetector(
+        onTap: () {
           // TODO: Toggle follow back
         },
-        style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          minimumSize: Size.zero,
-          backgroundColor: Colors.blue,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black, width: 1.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black,
+                offset: Offset(2, 2),
+                blurRadius: 0,
+              ),
+            ],
+          ),
+          child: const Text(
+            'Theo dõi',
+            style: TextStyle(
+              color: Colors.black,
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+            ),
+          ),
         ),
-        child: const Text('Theo dõi'),
       );
     } else if (notif.postMediaUrl != null && notif.postMediaUrl!.isNotEmpty) {
-      return SizedBox(
+      return Container(
         width: 40,
         height: 40,
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.black, width: 1.5),
+        ),
         child: CachedNetworkImage(
           imageUrl: notif.postMediaUrl!,
           fit: BoxFit.cover,

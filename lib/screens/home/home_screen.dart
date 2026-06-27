@@ -39,52 +39,30 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
-      extendBody: true,
+      extendBody: false,
       body: IndexedStack(
         index: _currentIndex,
         children: screens,
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                child: Container(
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.85),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(0.4),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _buildNavItem(0, Icons.home_outlined, Icons.home_rounded),
-                      _buildNavItem(1, Icons.search_rounded, Icons.search_rounded),
-                      _buildNavItem(2, Icons.add_circle_outline_rounded, Icons.add_circle_rounded),
-                      _buildNavItem(3, Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded),
-                      _buildNavItem(4, Icons.person_outline_rounded, Icons.person_rounded),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+      bottomNavigationBar: Container(
+        height: 64,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            top: BorderSide(color: Colors.black, width: 2),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _buildNavItem(0, Icons.home_outlined, Icons.home_rounded),
+              _buildNavItem(1, Icons.search_rounded, Icons.search_rounded),
+              _buildNavItem(2, Icons.add_circle_outline_rounded, Icons.add_circle_rounded),
+              _buildNavItem(3, Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded),
+              _buildNavItem(4, Icons.person_outline_rounded, Icons.person_rounded),
+            ],
           ),
         ),
       ),
@@ -98,26 +76,18 @@ class _HomeScreenState extends State<HomeScreen> {
       behavior: HitTestBehavior.opaque,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          AnimatedScale(
-            scale: isActive ? 1.15 : 1.0,
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutBack,
-            child: Icon(
-              isActive ? activeIcon : inactiveIcon,
-              color: isActive ? Colors.black : Colors.grey[500],
-              size: 26,
-            ),
+          Icon(
+            isActive ? activeIcon : inactiveIcon,
+            color: isActive ? Colors.black : Colors.grey[500],
+            size: isActive ? 28 : 24,
           ),
-          const SizedBox(height: 4),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            height: 4,
-            width: isActive ? 4 : 0,
-            decoration: const BoxDecoration(
-              color: Colors.black,
-              shape: BoxShape.circle,
-            ),
+          const SizedBox(height: 2),
+          Container(
+            height: 3,
+            width: isActive ? 16 : 0,
+            color: Colors.black,
           ),
         ],
       ),

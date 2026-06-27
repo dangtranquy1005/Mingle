@@ -43,11 +43,18 @@ class FollowListScreen extends StatelessWidget {
                     }
                     final user = snapshot.data!;
                     return ListTile(
-                      leading: CircleAvatar(
-                        backgroundImage: user.photoUrl.isNotEmpty
-                            ? CachedNetworkImageProvider(user.photoUrl)
-                            : null,
-                        child: user.photoUrl.isEmpty ? const Icon(Icons.person) : null,
+                      leading: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.black, width: 1.5),
+                        ),
+                        child: CircleAvatar(
+                          backgroundColor: Colors.grey[200],
+                          backgroundImage: user.photoUrl.isNotEmpty
+                              ? CachedNetworkImageProvider(user.photoUrl)
+                              : null,
+                          child: user.photoUrl.isEmpty ? const Icon(Icons.person, color: Colors.black) : null,
+                        ),
                       ),
                       title: Text(
                         user.username,

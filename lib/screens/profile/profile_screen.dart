@@ -221,15 +221,22 @@ class ProfileScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              // Avatar
-              CircleAvatar(
-                radius: 40,
-                backgroundImage: user.photoUrl.isNotEmpty
-                    ? CachedNetworkImageProvider(user.photoUrl)
-                    : null,
-                child: user.photoUrl.isEmpty
-                    ? const Icon(Icons.person, size: 40)
-                    : null,
+              // Avatar with black border
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black, width: 2),
+                ),
+                child: CircleAvatar(
+                  radius: 40,
+                  backgroundColor: Colors.grey[200],
+                  backgroundImage: user.photoUrl.isNotEmpty
+                      ? CachedNetworkImageProvider(user.photoUrl)
+                      : null,
+                  child: user.photoUrl.isEmpty
+                      ? const Icon(Icons.person, size: 40, color: Colors.black)
+                      : null,
+                ),
               ),
               const SizedBox(width: 24),
 
@@ -272,61 +279,92 @@ class ProfileScreen extends StatelessWidget {
 
           Text(
             user.username,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.black),
           ),
           if (user.bio.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(user.bio, style: const TextStyle(fontSize: 14)),
+            Text(user.bio, style: const TextStyle(fontSize: 14, color: Colors.black)),
           ],
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
 
-          SizedBox(
-            width: double.infinity,
-            child: isMyProfile
-                ? OutlinedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const EditProfileScreen(),
+          isMyProfile
+              ? GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const EditProfileScreen(),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: Colors.black, width: 2),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black,
+                          offset: Offset(3, 3),
+                          blurRadius: 0,
+                        ),
+                      ],
+                    ),
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'CHỈNH SỬA TRANG CÁ NHÂN',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
                   ),
-                );
-              },
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
+                )
+              : GestureDetector(
+                  onTap: () {
+                    if (currentUser == null) return;
+                    if (isFollowing) {
+                      UserService().unfollowUser(
+                        currentUserId: currentUser.uid,
+                        targetUserId: user.uid,
+                      );
+                    } else {
+                      UserService().followUser(
+                        currentUserId: currentUser.uid,
+                        targetUserId: user.uid,
+                      );
+                    }
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: isFollowing ? Colors.grey[200] : Colors.white,
+                      border: Border.all(color: Colors.black, width: 2),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black,
+                          offset: Offset(3, 3),
+                          blurRadius: 0,
+                        ),
+                      ],
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      isFollowing ? 'ĐANG THEO DÕI' : 'THEO DÕI',
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              child: const Text('Chỉnh sửa trang cá nhân'),
-            )
-                : ElevatedButton(
-              onPressed: () {
-                if (currentUser == null) return;
-                if (isFollowing) {
-                  UserService().unfollowUser(
-                    currentUserId: currentUser.uid,
-                    targetUserId: user.uid,
-                  );
-                } else {
-                  UserService().followUser(
-                    currentUserId: currentUser.uid,
-                    targetUserId: user.uid,
-                  );
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                isFollowing ? Colors.grey[200] : Colors.blue,
-                foregroundColor:
-                isFollowing ? Colors.black : Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              ),
-              child: Text(isFollowing ? 'Đang theo dõi' : 'Theo dõi'),
-            ),
-          ),
         ],
       ),
     );

@@ -80,14 +80,21 @@ class _CommentScreenState extends State<CommentScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundImage: comment.userPhotoUrl.isNotEmpty
-                                ? CachedNetworkImageProvider(comment.userPhotoUrl)
-                                : null,
-                            child: comment.userPhotoUrl.isEmpty
-                                ? const Icon(Icons.person, size: 16)
-                                : null,
+                          Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.black, width: 1.5),
+                            ),
+                            child: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: Colors.grey[200],
+                              backgroundImage: comment.userPhotoUrl.isNotEmpty
+                                  ? CachedNetworkImageProvider(comment.userPhotoUrl)
+                                  : null,
+                              child: comment.userPhotoUrl.isEmpty
+                                  ? const Icon(Icons.person, size: 16, color: Colors.black)
+                                  : null,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -101,7 +108,7 @@ class _CommentScreenState extends State<CommentScreen> {
                                       TextSpan(
                                         text: '${comment.username} ',
                                         style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
+                                          fontWeight: FontWeight.w900,
                                         ),
                                       ),
                                       TextSpan(text: comment.text),
@@ -117,6 +124,7 @@ class _CommentScreenState extends State<CommentScreen> {
                                   style: const TextStyle(
                                     fontSize: 11,
                                     color: Colors.grey,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
@@ -133,10 +141,10 @@ class _CommentScreenState extends State<CommentScreen> {
 
           // ========== INPUT GỬI COMMENT ==========
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
-                top: BorderSide(color: Colors.grey[300]!, width: 1),
+                top: BorderSide(color: Colors.black, width: 2),
               ),
             ),
             child: SafeArea(
@@ -144,8 +152,8 @@ class _CommentScreenState extends State<CommentScreen> {
                 padding: const EdgeInsets.only(
                   left: 12,
                   right: 8,
-                  top: 8,
-                  bottom: 8,
+                  top: 10,
+                  bottom: 10,
                 ),
                 child: Row(
                   children: [
@@ -153,15 +161,23 @@ class _CommentScreenState extends State<CommentScreen> {
                       child: TextField(
                         controller: _commentController,
                         maxLines: null,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           hintText: 'Thêm bình luận...',
                           filled: true,
-                          fillColor: Colors.grey[100],
+                          fillColor: Colors.white,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                            borderSide: BorderSide.none,
+                            borderRadius: BorderRadius.zero,
+                            borderSide: BorderSide(color: Colors.black, width: 2),
                           ),
-                          contentPadding: const EdgeInsets.symmetric(
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.zero,
+                            borderSide: BorderSide(color: Colors.black, width: 2),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.zero,
+                            borderSide: BorderSide(color: Colors.black, width: 2.5),
+                          ),
+                          contentPadding: EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 10,
                           ),
@@ -175,13 +191,13 @@ class _CommentScreenState extends State<CommentScreen> {
                           ? const SizedBox(
                               height: 16,
                               width: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
                             )
                           : const Text(
-                              'Đăng',
+                              'ĐĂNG',
                               style: TextStyle(
-                                color: Colors.blue,
-                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w900,
                               ),
                             ),
                     ),

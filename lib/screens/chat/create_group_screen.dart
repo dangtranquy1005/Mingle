@@ -143,7 +143,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               child: const Text(
                 'Tạo',
                 style: TextStyle(
-                  color: Colors.blue,
+                  color: Colors.black,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
@@ -160,10 +160,16 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 28,
-                        backgroundColor: Colors.grey[200],
-                        child: const Icon(Icons.group, size: 28, color: Colors.grey),
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.black, width: 2),
+                        ),
+                        child: CircleAvatar(
+                          radius: 28,
+                          backgroundColor: Colors.grey[200],
+                          child: const Icon(Icons.group, size: 28, color: Colors.black),
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -171,7 +177,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                           controller: _groupNameController,
                           decoration: const InputDecoration(
                             hintText: 'Nhập tên nhóm...',
-                            border: UnderlineInputBorder(),
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.black, width: 2),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.black, width: 3),
+                            ),
                             contentPadding: EdgeInsets.symmetric(vertical: 8),
                           ),
                         ),
@@ -187,18 +198,22 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     onChanged: _filterUsers,
                     decoration: InputDecoration(
                       hintText: 'Tìm kiếm thành viên...',
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: const Icon(Icons.search, color: Colors.black),
                       filled: true,
-                      fillColor: Colors.grey[100],
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
+                      fillColor: Colors.white,
+                      enabledBorder: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: Colors.black, width: 2),
+                      ),
+                      focusedBorder: const OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: Colors.black, width: 3),
                       ),
                       contentPadding: const EdgeInsets.symmetric(vertical: 0),
                     ),
                   ),
                 ),
-                const Divider(height: 24),
+                const Divider(height: 24, thickness: 2, color: Colors.black),
                 // Members List
                 Expanded(
                   child: _filteredUsers.isEmpty
@@ -230,19 +245,26 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                                 user.username,
                                 style: const TextStyle(fontWeight: FontWeight.w600),
                               ),
-                              secondary: CircleAvatar(
-                                radius: 20,
-                                backgroundImage: user.photoUrl.isNotEmpty
-                                    ? NetworkImage(user.photoUrl)
-                                    : null,
-                                child: user.photoUrl.isEmpty
-                                    ? const Icon(Icons.person, size: 20)
-                                    : null,
+                              secondary: Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.black, width: 1.5),
+                                ),
+                                child: CircleAvatar(
+                                  radius: 20,
+                                  backgroundImage: user.photoUrl.isNotEmpty
+                                      ? NetworkImage(user.photoUrl)
+                                      : null,
+                                  child: user.photoUrl.isEmpty
+                                      ? const Icon(Icons.person, size: 20)
+                                      : null,
+                                ),
                               ),
-                              activeColor: Colors.blue,
-                              checkboxShape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4),
+                              activeColor: Colors.black,
+                              checkboxShape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.zero,
                               ),
+                              side: const BorderSide(color: Colors.black, width: 2),
                             );
                           },
                         ),

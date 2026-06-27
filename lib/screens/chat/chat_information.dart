@@ -259,14 +259,20 @@ class _ChatInformationState extends State<ChatInformation> {
                           final user = memberUsers[index];
                           final isCreator = user.uid == createdBy;
                           return ListTile(
-                            leading: CircleAvatar(
-                              radius: 18,
-                              backgroundImage: user.photoUrl.isNotEmpty
-                                  ? NetworkImage(user.photoUrl)
-                                  : null,
-                              child: user.photoUrl.isEmpty
-                                  ? const Icon(Icons.person, size: 18)
-                                  : null,
+                            leading: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.black, width: 1.5),
+                              ),
+                              child: CircleAvatar(
+                                radius: 18,
+                                backgroundImage: user.photoUrl.isNotEmpty
+                                    ? NetworkImage(user.photoUrl)
+                                    : null,
+                                child: user.photoUrl.isEmpty
+                                    ? const Icon(Icons.person, size: 18)
+                                    : null,
+                              ),
                             ),
                             title: Row(
                               children: [
@@ -279,14 +285,14 @@ class _ChatInformationState extends State<ChatInformation> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: Colors.blue[50],
-                                      borderRadius: BorderRadius.circular(4),
-                                      border: Border.all(color: Colors.blue[200]!, width: 0.5),
+                                      color: Colors.grey[200],
+                                      borderRadius: BorderRadius.zero,
+                                      border: Border.all(color: Colors.black, width: 1.5),
                                     ),
                                     child: const Text(
                                       'Trưởng nhóm',
                                       style: TextStyle(
-                                        color: Colors.blue,
+                                        color: Colors.black,
                                         fontSize: 9,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -336,11 +342,12 @@ class _ChatInformationState extends State<ChatInformation> {
                 height: 100,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  boxShadow: [
+                  border: Border.all(color: Colors.black, width: 2),
+                  boxShadow: const [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      color: Colors.black,
+                      blurRadius: 0,
+                      offset: Offset(4, 4),
                     ),
                   ],
                 ),
@@ -371,13 +378,14 @@ class _ChatInformationState extends State<ChatInformation> {
                   right: 0,
                   child: Container(
                     padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(
-                      color: Colors.blue,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
                       shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black, width: 1.5),
                     ),
                     child: const Icon(
                       Icons.camera_alt,
-                      color: Colors.white,
+                      color: Colors.black,
                       size: 16,
                     ),
                   ),
@@ -461,7 +469,7 @@ class _ChatInformationState extends State<ChatInformation> {
                 Switch(
                   value: value,
                   onChanged: onChanged,
-                  activeColor: Colors.blue,
+                  activeColor: Colors.black,
                 ),
             ],
           ),

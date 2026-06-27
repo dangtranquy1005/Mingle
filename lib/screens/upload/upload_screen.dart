@@ -9,7 +9,8 @@ import '../../services/story_service.dart';
 import '../home/home_screen.dart';
 
 class UploadScreen extends StatefulWidget {
-  const UploadScreen({super.key});
+  final int initialTab;
+  const UploadScreen({super.key, this.initialTab = 0});
 
   @override
   State<UploadScreen> createState() => _UploadScreenState();
@@ -29,7 +30,11 @@ class _UploadScreenState extends State<UploadScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTab,
+    );
   }
 
   @override
@@ -171,9 +176,18 @@ class _UploadScreenState extends State<UploadScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Đăng tải'),
+        title: const Text(
+          'Đăng tải',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         bottom: TabBar(
           controller: _tabController,
+          indicatorColor: Colors.black,
+          labelColor: Colors.black,
+          unselectedLabelColor: Colors.grey,
+          indicatorSize: TabBarIndicatorSize.tab,
+          indicatorWeight: 2,
+          dividerColor: Colors.grey[200],
           tabs: const [
             Tab(text: 'Bài đăng'),
             Tab(text: 'Story'),
@@ -194,84 +208,75 @@ class _UploadScreenState extends State<UploadScreen>
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Nút chọn loại media
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _isLoading ? null : _showImageOptions,
-                  icon: const Icon(Icons.photo_library),
-                  label: const Text('Chọn ảnh'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _isVideo ? Colors.grey : Colors.blue,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _isLoading ? null : _showVideoOptions,
-                  icon: const Icon(Icons.videocam),
-                  label: const Text('Chọn video'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: _isVideo ? Colors.blue : Colors.grey,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          // Preview
+          // Preview is at the top
           _buildPreview(),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
 
-          // Caption
+          // Caption (viết chú thích)
           TextField(
             controller: _captionController,
             maxLines: 4,
             decoration: InputDecoration(
               hintText: 'Viết chú thích...',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+              fillColor: Colors.white,
+              filled: true,
+              hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+              contentPadding: const EdgeInsets.all(12),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 2.5),
+              ),
+              enabledBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 2.5),
+              ),
+              focusedBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 3),
               ),
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 28),
 
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _uploadPost,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: _isLoading
-                  ? const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
+          // Submit button
+          GestureDetector(
+            onTap: _isLoading ? null : _uploadPost,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(
+                color: _isLoading ? Colors.grey[300] : Colors.white,
+                border: Border.all(color: Colors.black, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black,
+                    offset: Offset(4, 4),
+                    blurRadius: 0,
                   ),
-                  SizedBox(width: 8),
-                  Text('Đang tải lên...'),
                 ],
-              )
-                  : const Text('Đăng bài'),
+              ),
+              alignment: Alignment.center,
+              child: _isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.black,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'ĐĂNG BÀI VIẾT',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                        fontSize: 15,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -280,19 +285,16 @@ class _UploadScreenState extends State<UploadScreen>
   }
 
   Widget _buildPreview() {
-    // Preview video
+    Widget mediaWidget;
+
     if (_isVideo && _videoController != null && _videoController!.value.isInitialized) {
-      return Stack(
+      mediaWidget = Stack(
         alignment: Alignment.center,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: AspectRatio(
-              aspectRatio: _videoController!.value.aspectRatio,
-              child: VideoPlayer(_videoController!),
-            ),
+          AspectRatio(
+            aspectRatio: _videoController!.value.aspectRatio,
+            child: VideoPlayer(_videoController!),
           ),
-          // Nút play/pause
           GestureDetector(
             onTap: () {
               setState(() {
@@ -308,96 +310,131 @@ class _UploadScreenState extends State<UploadScreen>
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                _videoController!.value.isPlaying
-                    ? Icons.pause
-                    : Icons.play_arrow,
+                _videoController!.value.isPlaying ? Icons.pause : Icons.play_arrow,
                 color: Colors.white,
                 size: 32,
               ),
             ),
           ),
-          // Thời lượng video
           Positioned(
             bottom: 8,
             right: 8,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.6),
-                borderRadius: BorderRadius.circular(4),
+              decoration: const BoxDecoration(
+                color: Colors.black,
               ),
               child: Text(
                 _formatDuration(_videoController!.value.duration),
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
               ),
             ),
           ),
         ],
       );
-    }
-
-    // Preview nhiều ảnh
-    if (_imageFiles.isNotEmpty) {
+    } else if (_imageFiles.isNotEmpty) {
       if (_imageFiles.length == 1) {
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.file(
-            _imageFiles.first,
-            height: 300,
-            width: double.infinity,
-            fit: BoxFit.cover,
-          ),
+        mediaWidget = Image.file(
+          _imageFiles.first,
+          height: 300,
+          width: double.infinity,
+          fit: BoxFit.cover,
+        );
+      } else {
+        mediaWidget = Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                'Đã chọn ${_imageFiles.length} ảnh',
+                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+            ),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 4,
+                mainAxisSpacing: 4,
+              ),
+              itemCount: _imageFiles.length,
+              itemBuilder: (_, index) => Image.file(
+                _imageFiles[index],
+                fit: BoxFit.cover,
+              ),
+            ),
+          ],
         );
       }
-
-      // Grid nhiều ảnh
-      return Column(
-        children: [
-          Text(
-            '${_imageFiles.length} ảnh được chọn',
-            style: const TextStyle(color: Colors.grey),
+    } else {
+      // Placeholder when no media selected
+      return GestureDetector(
+        onTap: _showMediaSelectionOptions,
+        child: Container(
+          height: 250,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black, width: 2.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black,
+                offset: Offset(4, 4),
+                blurRadius: 0,
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 2,
-              mainAxisSpacing: 2,
-            ),
-            itemCount: _imageFiles.length,
-            itemBuilder: (_, index) => ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: Image.file(_imageFiles[index], fit: BoxFit.cover),
-            ),
+          child: const Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.add_photo_alternate_outlined,
+                size: 48,
+                color: Colors.black,
+              ),
+              SizedBox(height: 12),
+              Text(
+                'CHẠM ĐỂ CHỌN ẢNH HOẶC VIDEO',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       );
     }
 
-    // Placeholder
-    return GestureDetector(
-      onTap: _showImageOptions,
-      child: Container(
-        height: 200,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey[300]!),
+    // Wrap selected media preview with a Neo-Brutalist container
+    return Column(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.black, width: 2.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black,
+                offset: Offset(4, 4),
+                blurRadius: 0,
+              ),
+            ],
+          ),
+          child: mediaWidget,
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.add_photo_alternate_outlined,
-                size: 64, color: Colors.grey[400]),
-            const SizedBox(height: 8),
-            Text('Chạm để chọn ảnh hoặc video',
-                style: TextStyle(color: Colors.grey[500])),
-          ],
+        const SizedBox(height: 16),
+        TextButton.icon(
+          onPressed: _showMediaSelectionOptions,
+          icon: const Icon(Icons.sync, size: 16, color: Colors.black),
+          label: const Text(
+            'Chọn phương tiện khác',
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13),
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -407,53 +444,96 @@ class _UploadScreenState extends State<UploadScreen>
       child: Column(
         children: [
           GestureDetector(
-            onTap: _showImageOptions,
+            onTap: _showStoryImageOptions,
             child: Container(
-              height: 300,
+              height: 350,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey[300]!),
-              ),
-              child: _imageFiles.isNotEmpty
-                  ? ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.file(_imageFiles.first, fit: BoxFit.cover),
-              )
-                  : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_photo_alternate_outlined,
-                      size: 64, color: Colors.grey[400]),
-                  const SizedBox(height: 8),
-                  Text('Chạm để chọn ảnh',
-                      style: TextStyle(color: Colors.grey[500])),
+                color: Colors.white,
+                border: Border.all(color: Colors.black, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black,
+                    offset: Offset(4, 4),
+                    blurRadius: 0,
+                  ),
                 ],
               ),
+              child: _imageFiles.isNotEmpty
+                  ? Image.file(_imageFiles.first, fit: BoxFit.cover)
+                  : const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.add_photo_alternate_outlined,
+                          size: 48,
+                          color: Colors.black,
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'CHẠM ĐỂ CHỌN ẢNH STORY',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'Story tự biến mất sau 24 giờ',
-            style: TextStyle(color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _uploadStory,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.purple,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+          if (_imageFiles.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            TextButton.icon(
+              onPressed: _showStoryImageOptions,
+              icon: const Icon(Icons.sync, size: 16, color: Colors.black),
+              label: const Text(
+                'Chọn ảnh khác',
+                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13),
               ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          const Text(
+            'Story sẽ tự động biến mất sau 24 giờ',
+            style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 24),
+          GestureDetector(
+            onTap: _isLoading ? null : _uploadStory,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(
+                color: _isLoading ? Colors.grey[300] : Colors.white,
+                border: Border.all(color: Colors.black, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black,
+                    offset: Offset(4, 4),
+                    blurRadius: 0,
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
               child: _isLoading
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : const Text('Đăng Story'),
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.black,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'ĐĂNG STORY',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                        fontSize: 15,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -461,26 +541,48 @@ class _UploadScreenState extends State<UploadScreen>
     );
   }
 
-  void _showImageOptions() {
+  void _showMediaSelectionOptions() {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+      ),
       builder: (_) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: const Text('Chọn nhiều ảnh từ thư viện'),
+              leading: const Icon(Icons.photo_library_outlined, color: Colors.black),
+              title: const Text('Chọn ảnh từ thư viện'),
               onTap: () {
                 Navigator.pop(context);
                 _pickMultipleImages();
               },
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt),
-              title: const Text('Chụp ảnh'),
+              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black),
+              title: const Text('Chụp ảnh mới'),
               onTap: () {
                 Navigator.pop(context);
                 _pickCamera();
+              },
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.video_library_outlined, color: Colors.black),
+              title: const Text('Chọn video từ thư viện'),
+              subtitle: const Text('Tối đa 3 phút', style: TextStyle(fontSize: 12, color: Colors.grey)),
+              onTap: () {
+                Navigator.pop(context);
+                _pickVideo(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.videocam_outlined, color: Colors.black),
+              title: const Text('Quay video mới'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickVideo(ImageSource.camera);
               },
             ),
           ],
@@ -489,27 +591,30 @@ class _UploadScreenState extends State<UploadScreen>
     );
   }
 
-  void _showVideoOptions() {
+  void _showStoryImageOptions() {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+      ),
       builder: (_) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.video_library),
-              title: const Text('Chọn video từ thư viện'),
-              subtitle: const Text('Tối đa 3 phút'),
+              leading: const Icon(Icons.photo_library_outlined, color: Colors.black),
+              title: const Text('Chọn ảnh từ thư viện'),
               onTap: () {
                 Navigator.pop(context);
-                _pickVideo(ImageSource.gallery);
+                _pickMultipleImages();
               },
             ),
             ListTile(
-              leading: const Icon(Icons.videocam),
-              title: const Text('Quay video'),
+              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black),
+              title: const Text('Chụp ảnh mới'),
               onTap: () {
                 Navigator.pop(context);
-                _pickVideo(ImageSource.camera);
+                _pickCamera();
               },
             ),
           ],
