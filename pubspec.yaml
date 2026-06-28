@@ -16,6 +16,7 @@ dependencies:
   cloud_firestore: ^5.1.0
   firebase_storage: ^12.1.0
   firebase_messaging: ^15.0.3
+  firebase_app_check: ^0.3.0
 
   # Local Notifications
   flutter_local_notifications: ^17.2.1

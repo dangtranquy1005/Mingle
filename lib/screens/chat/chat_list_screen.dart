@@ -109,15 +109,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
                   leading: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black, width: 1.5),
+                      border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
                     ),
                     child: CircleAvatar(
-                      backgroundColor: Colors.grey[200],
+                      backgroundColor: const Color(0xFFF7F7F7),
                       backgroundImage: chat.groupImage.isNotEmpty
                           ? NetworkImage(chat.groupImage)
                           : null,
                       child: chat.groupImage.isEmpty
-                          ? const Icon(Icons.group, color: Colors.black)
+                          ? const Icon(Icons.group, color: Colors.black54)
                           : null,
                     ),
                   ),
@@ -169,15 +169,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     leading: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.black, width: 1.5),
+                        border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
                       ),
                       child: CircleAvatar(
-                        backgroundColor: Colors.grey[200],
+                        backgroundColor: const Color(0xFFF7F7F7),
                         backgroundImage: otherUser.photoUrl.isNotEmpty
                             ? NetworkImage(otherUser.photoUrl)
                             : null,
                         child: otherUser.photoUrl.isEmpty
-                            ? const Icon(Icons.person, color: Colors.black)
+                            ? const Icon(Icons.person, color: Colors.black54)
                             : null,
                       ),
                     ),
@@ -290,8 +290,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Colors.black,
-                                    width: 1.5,
+                                    color: const Color(0xFFEFEFEF),
+                                    width: 1.0,
                                   ),
                                 ),
                                 child: ClipRRect(
@@ -302,14 +302,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                           fit: BoxFit.cover,
                                           errorBuilder: (context, error, stackTrace) {
                                             return Container(
-                                              color: Colors.grey[200],
-                                              child: const Icon(Icons.person, size: 40, color: Colors.black),
+                                              color: const Color(0xFFF7F7F7),
+                                              child: const Icon(Icons.person, size: 40, color: Colors.black54),
                                             );
                                           },
                                         )
                                       : Container(
-                                          color: Colors.grey[200],
-                                          child: const Icon(Icons.person, size: 40, color: Colors.black),
+                                          color: const Color(0xFFF7F7F7),
+                                          child: const Icon(Icons.person, size: 40, color: Colors.black54),
                                         ),
                                 ),
                               ),
@@ -321,7 +321,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                   height: 24,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Colors.black,
+                                    color: const Color(0xFFF5236E),
                                     border: Border.all(
                                       color: Colors.white,
                                       width: 1.5,

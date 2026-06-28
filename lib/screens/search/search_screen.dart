@@ -60,13 +60,13 @@ class _SearchScreenState extends State<SearchScreen> {
           decoration: InputDecoration(
             hintText: 'Tìm kiếm người dùng...',
             filled: true,
-            fillColor: Colors.grey[200],
+            fillColor: const Color(0xFFEFEFEF),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
             ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            prefixIcon: const Icon(Icons.search, size: 20),
+            prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
             suffixIcon: _isSearching
                 ? IconButton(
                     icon: const Icon(Icons.clear, size: 20),

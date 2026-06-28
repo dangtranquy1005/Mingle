@@ -65,45 +65,32 @@ class StoryBar extends StatelessWidget {
                   children: [
                     Stack(
                       children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: hasMyStories
-                                  ? (isMyStoriesViewed ? Colors.grey[300]! : Colors.black)
-                                  : Colors.grey[300]!,
-                              width: hasMyStories
-                                  ? (isMyStoriesViewed ? 1.5 : 3.0)
-                                  : 1.5,
-                            ),
-                          ),
-                          padding: const EdgeInsets.all(3),
-                          child: CircleAvatar(
-                            radius: 28,
-                            backgroundColor: Colors.grey[200],
-                            backgroundImage: currentUser.photoUrl.isNotEmpty
-                                ? CachedNetworkImageProvider(currentUser.photoUrl)
-                                : null,
-                            child: currentUser.photoUrl.isEmpty
-                                ? const Icon(Icons.person, color: Colors.black)
-                                : null,
-                          ),
+                        _buildStoryAvatar(
+                          hasStories: hasMyStories,
+                          isViewed: isMyStoriesViewed,
+                          photoUrl: currentUser.photoUrl,
                         ),
                         if (!hasMyStories)
                           Positioned(
-                            bottom: 0,
-                            right: 0,
+                            bottom: 1,
+                            right: 1,
                             child: Container(
                               padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: Colors.white,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.black, width: 1.5),
                               ),
-                              child: const Icon(
-                                Icons.add,
-                                color: Colors.black,
-                                size: 14,
+                              child: Container(
+                                padding: const EdgeInsets.all(2.5),
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF5236E),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.add,
+                                  color: Colors.white,
+                                  size: 13,
+                                ),
                               ),
                             ),
                           ),
@@ -116,7 +103,7 @@ class StoryBar extends StatelessWidget {
                         'Tin của bạn',
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11),
+                        style: TextStyle(fontSize: 11, color: Colors.black87),
                       ),
                     ),
                   ],
@@ -152,25 +139,10 @@ class StoryBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Column(
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isViewed ? Colors.grey[300]! : Colors.black,
-                        width: isViewed ? 1.5 : 3.0,
-                      ),
-                    ),
-                    padding: const EdgeInsets.all(3),
-                    child: CircleAvatar(
-                      radius: 28,
-                      backgroundColor: Colors.grey[200],
-                      backgroundImage: story.userPhotoUrl.isNotEmpty
-                          ? CachedNetworkImageProvider(story.userPhotoUrl)
-                          : null,
-                      child: story.userPhotoUrl.isEmpty
-                          ? const Icon(Icons.person, color: Colors.black)
-                          : null,
-                    ),
+                  _buildStoryAvatar(
+                    hasStories: true,
+                    isViewed: isViewed,
+                    photoUrl: story.userPhotoUrl,
                   ),
                   const SizedBox(height: 4),
                   SizedBox(
@@ -179,7 +151,7 @@ class StoryBar extends StatelessWidget {
                       story.username,
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11),
+                      style: const TextStyle(fontSize: 11, color: Colors.black87),
                     ),
                   ),
                 ],
@@ -187,6 +159,72 @@ class StoryBar extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildStoryAvatar({
+    required bool hasStories,
+    required bool isViewed,
+    required String photoUrl,
+  }) {
+    if (!hasStories) {
+      return Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.5),
+        ),
+        padding: const EdgeInsets.all(3),
+        child: CircleAvatar(
+          radius: 28,
+          backgroundColor: const Color(0xFFF7F7F7),
+          backgroundImage: photoUrl.isNotEmpty ? CachedNetworkImageProvider(photoUrl) : null,
+          child: photoUrl.isEmpty ? const Icon(Icons.person, color: Colors.black54) : null,
+        ),
+      );
+    }
+
+    if (isViewed) {
+      return Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.5),
+        ),
+        padding: const EdgeInsets.all(3),
+        child: CircleAvatar(
+          radius: 28,
+          backgroundColor: const Color(0xFFF7F7F7),
+          backgroundImage: photoUrl.isNotEmpty ? CachedNetworkImageProvider(photoUrl) : null,
+          child: photoUrl.isEmpty ? const Icon(Icons.person, color: Colors.black54) : null,
+        ),
+      );
+    }
+
+    return Container(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFFF5236E),
+            Color(0xFFFF5B8C),
+          ],
+          begin: Alignment.bottomLeft,
+          end: Alignment.topRight,
+        ),
+      ),
+      padding: const EdgeInsets.all(2.5),
+      child: Container(
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+        ),
+        padding: const EdgeInsets.all(2.5),
+        child: CircleAvatar(
+          radius: 28,
+          backgroundColor: const Color(0xFFF7F7F7),
+          backgroundImage: photoUrl.isNotEmpty ? CachedNetworkImageProvider(photoUrl) : null,
+          child: photoUrl.isEmpty ? const Icon(Icons.person, color: Colors.black54) : null,
+        ),
       ),
     );
   }

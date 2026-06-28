@@ -187,53 +187,55 @@ class _ChatScreenState extends State<ChatScreen> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.zero,
-      ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Colors.black, width: 2.5)),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.image_outlined, color: Colors.black),
-              title: const Text('Chọn ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
-              onTap: () {
-                Navigator.pop(context);
-                _pickImage();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.video_library_outlined, color: Colors.black),
-              title: const Text('Chọn video', style: TextStyle(fontWeight: FontWeight.bold)),
-              onTap: () {
-                Navigator.pop(context);
-                _pickVideo();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black),
-              title: const Text('Chụp ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
-              onTap: () async {
-                Navigator.pop(context);
-                try {
-                  final XFile? image = await _imagePicker.pickImage(
-                    source: ImageSource.camera,
-                    imageQuality: 80,
-                  );
-                  if (image != null) {
-                    await _sendMedia(image.path, 'image');
+      ),
+      builder: (context) => SafeArea(
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.image_outlined, color: Colors.black87),
+                title: const Text('Chọn ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.video_library_outlined, color: Colors.black87),
+                title: const Text('Chọn video', style: TextStyle(fontWeight: FontWeight.bold)),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickVideo();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.camera_alt_outlined, color: Colors.black87),
+                title: const Text('Chụp ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
+                onTap: () async {
+                  Navigator.pop(context);
+                  try {
+                    final XFile? image = await _imagePicker.pickImage(
+                      source: ImageSource.camera,
+                      imageQuality: 80,
+                    );
+                    if (image != null) {
+                      await _sendMedia(image.path, 'image');
+                    }
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Lỗi: $e')),
+                    );
                   }
-                } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Lỗi: $e')),
-                  );
-                }
-              },
-            ),
-          ],
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -257,7 +259,12 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        leading: GestureDetector(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () => Navigator.pop(context),
+        ),
+        titleSpacing: 0,
+        title: GestureDetector(
           onTap: () async {
             if (currentUser == null) return;
             final chatId = widget.groupChat?.chatId ?? ChatService().getChatId(currentUser.uid, widget.otherUser!.uid);
@@ -288,7 +295,6 @@ class _ChatScreenState extends State<ChatScreen> {
           },
           child: Row(
             children: [
-              const SizedBox(width: 8),
               CircleAvatar(
                 radius: 18,
                 backgroundImage: widget.groupChat != null
@@ -309,12 +315,16 @@ class _ChatScreenState extends State<ChatScreen> {
                 child: Text(
                   widget.groupChat?.groupName ?? widget.otherUser!.username,
                   overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        leadingWidth: 200,
         actions: [
           IconButton(
             onPressed: () async {
@@ -505,15 +515,16 @@ class _ChatScreenState extends State<ChatScreen> {
                                                     vertical: 10,
                                                   ),
                                                   decoration: BoxDecoration(
-                                                    color: isMe ? Colors.black : Colors.white,
-                                                    border: Border.all(color: Colors.black, width: 1.5),
-                                                    borderRadius: BorderRadius.zero,
+                                                    color: isMe ? const Color(0xFF3B5998) : Colors.white,
+                                                    border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
+                                                    borderRadius: BorderRadius.circular(16),
                                                   ),
                                                   child: Text(
                                                     message.text,
                                                     style: TextStyle(
-                                                      color: isMe ? Colors.white : Colors.black,
-                                                      fontWeight: FontWeight.bold,
+                                                      color: isMe ? Colors.white : Colors.black87,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: 14.5,
                                                     ),
                                                   ),
                                                 ),
@@ -546,7 +557,7 @@ class _ChatScreenState extends State<ChatScreen> {
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
-                top: BorderSide(color: Colors.black, width: 2),
+                top: BorderSide(color: Color(0xFFEFEFEF), width: 0.5),
               ),
             ),
             child: Padding(
@@ -562,7 +573,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     onPressed: _isSending ? null : _showMediaOptions,
                     icon: Icon(
                       Icons.add_circle_outline,
-                      color: _isSending ? Colors.grey : Colors.black,
+                      color: _isSending ? Colors.grey : const Color(0xFF3B5998),
                       size: 28,
                     ),
                   ),
@@ -572,23 +583,23 @@ class _ChatScreenState extends State<ChatScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendMessage(),
                       maxLines: null,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Nhắn tin...',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: const Color(0xFFF7F7F7),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.zero,
-                          borderSide: BorderSide(color: Colors.black, width: 2),
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.zero,
-                          borderSide: BorderSide(color: Colors.black, width: 2),
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.zero,
-                          borderSide: BorderSide(color: Colors.black, width: 2.5),
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(color: Color(0xFF3B5998), width: 1.2),
                         ),
-                        contentPadding: EdgeInsets.symmetric(
+                        contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 10,
                         ),
@@ -600,7 +611,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     onPressed: _isSending ? null : _sendMessage,
                     icon: Icon(
                       Icons.send,
-                      color: _isSending ? Colors.grey : Colors.black,
+                      color: _isSending ? Colors.grey : const Color(0xFF3B5998),
                     ),
                   ),
                 ],
@@ -622,11 +633,12 @@ class _ChatScreenState extends State<ChatScreen> {
           maxWidth: MediaQuery.of(context).size.width * 0.65,
         ),
         decoration: BoxDecoration(
-          color: isMe ? Colors.black : Colors.white,
-          border: Border.all(color: Colors.black, width: 2),
+          color: isMe ? const Color(0xFF3B5998) : Colors.white,
+          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(12),
           child: Image.network(
             message.mediaUrl!,
             fit: BoxFit.cover,
@@ -637,9 +649,9 @@ class _ChatScreenState extends State<ChatScreen> {
               return Container(
                 width: double.infinity,
                 height: 250,
-                color: Colors.grey[300],
+                color: const Color(0xFFF7F7F7),
                 child: const Center(
-                  child: CircularProgressIndicator(color: Colors.black),
+                  child: CircularProgressIndicator(color: Color(0xFF3B5998)),
                 ),
               );
             },
@@ -647,7 +659,7 @@ class _ChatScreenState extends State<ChatScreen> {
               return Container(
                 width: double.infinity,
                 height: 250,
-                color: Colors.grey[300],
+                color: const Color(0xFFF7F7F7),
                 child: const Icon(Icons.error),
               );
             },
@@ -662,10 +674,11 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         decoration: BoxDecoration(
           color: Colors.black,
-          border: Border.all(color: Colors.black, width: 2),
+          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.circular(12),
           child: ChatVideoPlayer(videoUrl: message.mediaUrl!),
         ),
       );

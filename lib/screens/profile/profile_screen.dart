@@ -221,22 +221,15 @@ class ProfileScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              // Avatar with black border
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black, width: 2),
-                ),
-                child: CircleAvatar(
-                  radius: 40,
-                  backgroundColor: Colors.grey[200],
-                  backgroundImage: user.photoUrl.isNotEmpty
-                      ? CachedNetworkImageProvider(user.photoUrl)
-                      : null,
-                  child: user.photoUrl.isEmpty
-                      ? const Icon(Icons.person, size: 40, color: Colors.black)
-                      : null,
-                ),
+              CircleAvatar(
+                radius: 40,
+                backgroundColor: Colors.grey[200],
+                backgroundImage: user.photoUrl.isNotEmpty
+                    ? CachedNetworkImageProvider(user.photoUrl)
+                    : null,
+                child: user.photoUrl.isEmpty
+                    ? const Icon(Icons.person, size: 40, color: Colors.black54)
+                    : null,
               ),
               const SizedBox(width: 24),
 
@@ -279,11 +272,11 @@ class ProfileScreen extends StatelessWidget {
 
           Text(
             user.username,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Colors.black),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87),
           ),
           if (user.bio.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text(user.bio, style: const TextStyle(fontSize: 14, color: Colors.black)),
+            Text(user.bio, style: const TextStyle(fontSize: 14, color: Colors.black87)),
           ],
 
           const SizedBox(height: 16),
@@ -300,26 +293,19 @@ class ProfileScreen extends StatelessWidget {
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.black, width: 2),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black,
-                          offset: Offset(3, 3),
-                          blurRadius: 0,
-                        ),
-                      ],
+                      color: const Color(0xFFEFEFEF),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFEFEFEF), width: 0.8),
                     ),
                     alignment: Alignment.center,
                     child: const Text(
-                      'CHỈNH SỬA TRANG CÁ NHÂN',
+                      'Chỉnh sửa trang cá nhân',
                       style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.w900,
+                        color: Colors.black87,
+                        fontWeight: FontWeight.bold,
                         fontSize: 13,
-                        letterSpacing: 0.5,
                       ),
                     ),
                   ),
@@ -341,26 +327,19 @@ class ProfileScreen extends StatelessWidget {
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      color: isFollowing ? Colors.grey[200] : Colors.white,
-                      border: Border.all(color: Colors.black, width: 2),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black,
-                          offset: Offset(3, 3),
-                          blurRadius: 0,
-                        ),
-                      ],
+                      color: isFollowing ? const Color(0xFFEFEFEF) : const Color(0xFF3B5998),
+                      borderRadius: BorderRadius.circular(8),
+                      border: isFollowing ? Border.all(color: const Color(0xFFEFEFEF), width: 0.8) : null,
                     ),
                     alignment: Alignment.center,
                     child: Text(
-                      isFollowing ? 'ĐANG THEO DÕI' : 'THEO DÕI',
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.w900,
+                      isFollowing ? 'Đang theo dõi' : 'Theo dõi',
+                      style: TextStyle(
+                        color: isFollowing ? Colors.black87 : Colors.white,
+                        fontWeight: FontWeight.bold,
                         fontSize: 13,
-                        letterSpacing: 0.5,
                       ),
                     ),
                   ),

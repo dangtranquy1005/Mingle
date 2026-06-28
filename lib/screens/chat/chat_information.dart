@@ -72,7 +72,7 @@ class _ChatInformationState extends State<ChatInformation> {
 
     if (!widget.isGroup) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF7F7F7),
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 0,
@@ -125,7 +125,7 @@ class _ChatInformationState extends State<ChatInformation> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF7F7F7),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -262,15 +262,16 @@ class _ChatInformationState extends State<ChatInformation> {
                             leading: Container(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.black, width: 1.5),
+                                border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
                               ),
                               child: CircleAvatar(
                                 radius: 18,
+                                backgroundColor: const Color(0xFFF7F7F7),
                                 backgroundImage: user.photoUrl.isNotEmpty
                                     ? NetworkImage(user.photoUrl)
                                     : null,
                                 child: user.photoUrl.isEmpty
-                                    ? const Icon(Icons.person, size: 18)
+                                    ? const Icon(Icons.person, size: 18, color: Colors.black54)
                                     : null,
                               ),
                             ),
@@ -285,14 +286,14 @@ class _ChatInformationState extends State<ChatInformation> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: Colors.grey[200],
-                                      borderRadius: BorderRadius.zero,
-                                      border: Border.all(color: Colors.black, width: 1.5),
+                                      color: const Color(0xFFF7F7F7),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
                                     ),
                                     child: const Text(
                                       'Trưởng nhóm',
                                       style: TextStyle(
-                                        color: Colors.black,
+                                        color: Color(0xFFF5236E),
                                         fontSize: 9,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -342,14 +343,7 @@ class _ChatInformationState extends State<ChatInformation> {
                 height: 100,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black, width: 2),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black,
-                      blurRadius: 0,
-                      offset: Offset(4, 4),
-                    ),
-                  ],
+                  border: Border.all(color: const Color(0xFFEFEFEF), width: 2),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(50),
@@ -358,17 +352,17 @@ class _ChatInformationState extends State<ChatInformation> {
                           imageUrl: image,
                           fit: BoxFit.cover,
                           placeholder: (context, url) => Container(
-                            color: Colors.grey[300],
-                            child: const Icon(Icons.person, size: 50),
+                            color: const Color(0xFFF7F7F7),
+                            child: const Icon(Icons.person, size: 50, color: Colors.black54),
                           ),
                           errorWidget: (context, url, error) => Container(
-                            color: Colors.grey[300],
-                            child: const Icon(Icons.person, size: 50),
+                            color: const Color(0xFFF7F7F7),
+                            child: const Icon(Icons.person, size: 50, color: Colors.black54),
                           ),
                         )
                       : Container(
-                          color: Colors.grey[300],
-                          child: Icon(widget.isGroup ? Icons.group : Icons.person, size: 50),
+                          color: const Color(0xFFF7F7F7),
+                          child: Icon(widget.isGroup ? Icons.group : Icons.person, size: 50, color: Colors.black54),
                         ),
                 ),
               ),
@@ -381,11 +375,11 @@ class _ChatInformationState extends State<ChatInformation> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black, width: 1.5),
+                      border: Border.all(color: const Color(0xFFEFEFEF), width: 1.5),
                     ),
                     child: const Icon(
                       Icons.camera_alt,
-                      color: Colors.black,
+                      color: Color(0xFF3B5998),
                       size: 16,
                     ),
                   ),
@@ -469,7 +463,7 @@ class _ChatInformationState extends State<ChatInformation> {
                 Switch(
                   value: value,
                   onChanged: onChanged,
-                  activeColor: Colors.black,
+                  activeColor: const Color(0xFF3B5998),
                 ),
             ],
           ),

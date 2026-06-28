@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart';
 import 'firebase_options.dart';
 import 'providers/user_provider.dart';
 import 'screens/auth/login_screen.dart';
@@ -15,6 +17,12 @@ void main() async {
   await dotenv.load(fileName: ".env");
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+  
+  // Initialize Firebase App Check
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+    appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.deviceCheck,
   );
   
   timeago.setLocaleMessages('vi', timeago.ViMessages());
@@ -32,13 +40,13 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => UserProvider()),
       ],
       child: MaterialApp(
-        title: 'Instagray',
+        title: 'Mingle',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: const ColorScheme.light(
-            primary: Colors.black,
+            primary: Color(0xFF3B5998),
             onPrimary: Colors.white,
-            secondary: Colors.black,
+            secondary: Color(0xFFF5236E),
             onSecondary: Colors.white,
             surface: Colors.white,
             onSurface: Colors.black,
@@ -52,25 +60,25 @@ class MyApp extends StatelessWidget {
             centerTitle: false,
             titleTextStyle: TextStyle(
               color: Colors.black,
-              fontSize: 20,
-              fontWeight: FontWeight.w900, // Extra bold for Neo-Brutalism
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
             ),
             shape: Border(
-              bottom: BorderSide(color: Colors.black, width: 2),
+              bottom: BorderSide(color: Color(0xFFEFEFEF), width: 0.5),
             ),
           ),
-          scaffoldBackgroundColor: Colors.white,
+          scaffoldBackgroundColor: const Color(0xFFF7F7F7),
           dividerTheme: const DividerThemeData(
-            color: Colors.black,
-            thickness: 2,
-            space: 2,
+            color: Color(0xFFEFEFEF),
+            thickness: 0.5,
+            space: 1,
           ),
-          tabBarTheme: TabBarTheme(
-            indicatorColor: Colors.black,
-            labelColor: Colors.black,
-            unselectedLabelColor: Colors.grey[600],
+          tabBarTheme: const TabBarTheme(
+            indicatorColor: Color(0xFFF5236E),
+            labelColor: Color(0xFFF5236E),
+            unselectedLabelColor: Colors.grey,
             indicatorSize: TabBarIndicatorSize.tab,
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold),
+            labelStyle: TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
         home: const AuthWrapper(),

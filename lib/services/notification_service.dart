@@ -77,9 +77,9 @@ class NotificationService {
   }) async {
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
-      'instagay_channel_id',
-      'Instagay Notifications',
-      channelDescription: 'Channel for Instagay notifications',
+      'mingle_channel_id',
+      'Mingle Notifications',
+      channelDescription: 'Channel for Mingle notifications',
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,

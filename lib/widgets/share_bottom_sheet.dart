@@ -81,8 +81,9 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
       height: MediaQuery.of(context).size.height * 0.7,
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: Colors.black, width: 2.5),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
         ),
       ),
       child: Column(
@@ -97,17 +98,17 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
                   'Chia sẻ bài viết',
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(Icons.close, color: Colors.black),
+                  child: const Icon(Icons.close, color: Colors.black54),
                 ),
               ],
             ),
           ),
-          const Divider(height: 2, thickness: 2, color: Colors.black),
+          const Divider(height: 1, thickness: 0.5, color: Color(0xFFEFEFEF)),
 
           // Users List
           Expanded(
@@ -115,7 +116,7 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
               future: _usersFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: Colors.black));
+                  return const Center(child: CircularProgressIndicator(color: Color(0xFF3B5998)));
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
@@ -134,25 +135,25 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
                       leading: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.black, width: 1.5),
+                          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
                         ),
                         child: CircleAvatar(
-                          backgroundColor: Colors.grey[200],
+                          backgroundColor: const Color(0xFFF7F7F7),
                           backgroundImage: user.photoUrl.isNotEmpty
                               ? NetworkImage(user.photoUrl)
                               : null,
                           child: user.photoUrl.isEmpty
-                              ? const Icon(Icons.person, color: Colors.black)
+                              ? const Icon(Icons.person, color: Colors.black54)
                               : null,
                         ),
                       ),
-                      title: Text(user.username, style: const TextStyle(fontWeight: FontWeight.w900)),
+                      title: Text(user.username, style: const TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text(user.email, style: const TextStyle(fontSize: 12)),
                       trailing: _isSharing
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3B5998)),
                             )
                           : null,
                       onTap: _isSharing ? null : () => _shareToUser(user),

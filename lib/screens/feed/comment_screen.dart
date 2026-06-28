@@ -83,16 +83,16 @@ class _CommentScreenState extends State<CommentScreen> {
                           Container(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black, width: 1.5),
+                              border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
                             ),
                             child: CircleAvatar(
                               radius: 16,
-                              backgroundColor: Colors.grey[200],
+                              backgroundColor: const Color(0xFFF7F7F7),
                               backgroundImage: comment.userPhotoUrl.isNotEmpty
                                   ? CachedNetworkImageProvider(comment.userPhotoUrl)
                                   : null,
                               child: comment.userPhotoUrl.isEmpty
-                                  ? const Icon(Icons.person, size: 16, color: Colors.black)
+                                  ? const Icon(Icons.person, size: 16, color: Colors.black54)
                                   : null,
                             ),
                           ),
@@ -144,7 +144,7 @@ class _CommentScreenState extends State<CommentScreen> {
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
-                top: BorderSide(color: Colors.black, width: 2),
+                top: BorderSide(color: Color(0xFFEFEFEF), width: 0.5),
               ),
             ),
             child: SafeArea(
@@ -161,23 +161,23 @@ class _CommentScreenState extends State<CommentScreen> {
                       child: TextField(
                         controller: _commentController,
                         maxLines: null,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: 'Thêm bình luận...',
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.zero,
-                            borderSide: BorderSide(color: Colors.black, width: 2),
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.zero,
-                            borderSide: BorderSide(color: Colors.black, width: 2),
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
                           ),
                           focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.zero,
-                            borderSide: BorderSide(color: Colors.black, width: 2.5),
+                            borderRadius: BorderRadius.circular(20),
+                            borderSide: const BorderSide(color: Color(0xFF3B5998), width: 1),
                           ),
-                          contentPadding: EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 10,
                           ),
@@ -191,13 +191,13 @@ class _CommentScreenState extends State<CommentScreen> {
                           ? const SizedBox(
                               height: 16,
                               width: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3B5998)),
                             )
                           : const Text(
-                              'ĐĂNG',
+                              'Đăng',
                               style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF3B5998),
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                     ),

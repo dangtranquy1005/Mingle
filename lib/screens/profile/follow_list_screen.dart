@@ -46,14 +46,14 @@ class FollowListScreen extends StatelessWidget {
                       leading: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.black, width: 1.5),
+                          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
                         ),
                         child: CircleAvatar(
-                          backgroundColor: Colors.grey[200],
+                          backgroundColor: const Color(0xFFF7F7F7),
                           backgroundImage: user.photoUrl.isNotEmpty
                               ? CachedNetworkImageProvider(user.photoUrl)
                               : null,
-                          child: user.photoUrl.isEmpty ? const Icon(Icons.person, color: Colors.black) : null,
+                          child: user.photoUrl.isEmpty ? const Icon(Icons.person, color: Colors.black54) : null,
                         ),
                       ),
                       title: Text(
