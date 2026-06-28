@@ -68,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               // Logo
               const Text(
-                'Instagay',
+                'Mingle',
                 style: TextStyle(
                   fontSize: 42,
                   fontWeight: FontWeight.bold,

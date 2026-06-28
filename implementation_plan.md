@@ -1,40 +1,75 @@
-# Configure Firebase App Check
+# Refactor Story Viewer to Instagram-Style Grouped View
 
-This plan details the changes to configure and initialize Firebase App Check for both Android (emulator/production) and iOS.
+This implementation plan details changes to refactor the story viewing screen to behave like Instagram: grouping stories by user, using a `PageView` to swipe between user profiles, and allowing tapping on the left/right of the screen to transition between stories and users.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> - We will add the `firebase_app_check` dependency to `pubspec.yaml`.
-> - We will initialize App Check in `lib/main.dart` right after `Firebase.initializeApp()`.
-> - For local development (debug mode), we use `AndroidProvider.debug` and `AppleProvider.debug`. When running the app, a debug token will be printed in the debug console/Logcat. You must register this debug token in your Firebase Console under **App Check -> Apps -> Manage debug tokens** for Firebase services (like Firestore) to authorize requests from the emulator/device.
+> - **Grouping Behavior**: Stories will be grouped by user. The home feed `StoryBar` will now show each user exactly once.
+> - **Story Indicators**: The border of a user's avatar in the `StoryBar` will show as black if there are unviewed stories in their group, and grey if all stories in their group have been viewed.
+> - **Instagram Navigation**:
+>   - Tapping the right side of the story screen advances to the next story segment of the current user. If it is their last story, it transitions to the next user in the list.
+>   - Tapping the left side goes back to the previous story segment of the current user. If it is their first story, it transitions to the previous user.
+>   - Swiping horizontally manually moves between different users.
 
 ## Proposed Changes
 
-### Configuration Files
+### Story Model
 
-#### [MODIFY] [pubspec.yaml](file:///d:/Download2/Instagay/pubspec.yaml)
-- Add `firebase_app_check` dependency:
-  ```yaml
-  firebase_app_check: ^0.3.0
+#### [MODIFY] [story_model.dart](file:///d:/Download2/Instagay/lib/models/story_model.dart)
+- Add a `UserStoriesGroup` class to hold grouped stories for a user:
+  ```dart
+  class UserStoriesGroup {
+    final String ownerId;
+    final String username;
+    final String userPhotoUrl;
+    final List<StoryModel> stories;
+
+    UserStoriesGroup({
+      required this.ownerId,
+      required this.username,
+      required this.userPhotoUrl,
+      required this.stories,
+    });
+  }
   ```
 
-### Main Application File
+---
 
-#### [MODIFY] [main.dart](file:///d:/Download2/Instagay/lib/main.dart)
-- Import `package:firebase_app_check/firebase_app_check.dart`.
-- Import `package:flutter/foundation.dart` (for `kDebugMode`).
-- Call `await FirebaseAppCheck.instance.activate(...)` with dynamic providers:
-  - `androidProvider`: Use `AndroidProvider.debug` in debug mode, and `AndroidProvider.playIntegrity` in release mode.
-  - `appleProvider`: Use `AppleProvider.debug` in debug mode, and `AppleProvider.deviceCheck` in release mode.
+### Story Bar Widget
+
+#### [MODIFY] [story_bar.dart](file:///d:/Download2/Instagay/lib/widgets/story_bar.dart)
+- Change how stories are prepared and displayed.
+- Group the raw list of `StoryModel` into lists of `UserStoriesGroup`.
+- Ensure each user is only shown once in the horizontal `StoryBar`.
+- Calculate if the user group has been fully viewed by checking if all stories in that group contain the current user's UID in their `viewers` list.
+- When tapping a user's avatar, pass the list of all `UserStoriesGroup` and the `initialUserIndex` to `StoryViewScreen`.
+
+---
+
+### Story View Screen
+
+#### [MODIFY] [story_view_screen.dart](file:///d:/Download2/Instagay/lib/screens/feed/story_view_screen.dart)
+- Re-architect `StoryViewScreen` to take `final List<UserStoriesGroup> userGroups;` and `final int initialUserIndex;`.
+- Implement a `PageView.builder` that takes a `PageController` initialized to `initialUserIndex`.
+- Track the active story index for each page inside `StoryViewScreen`.
+- Create a stateful `SingleUserStoryView` for each page which handles the animation progress bar for that user's story count.
+- Update viewers list in Firebase Firestore as each story plays, marking it as viewed automatically.
+- Detect gestures:
+  - Long press to pause the progress and image display.
+  - Left tap (< 1/3 screen width) to go back or transition to the previous user.
+  - Right tap (> 1/3 screen width) to go forward or transition to the next user.
+
+---
 
 ## Verification Plan
 
 ### Automated Tests
-- Run `flutter pub get` to download the package.
-- Run `flutter analyze` to ensure no syntax/compilation errors.
+- Run `flutter analyze` to ensure there are no compilation or syntax errors.
 
 ### Manual Verification
-- Run the app on the emulator.
-- Observe the console logs for the App Check debug token (e.g., `Enter this debug token into the Firebase Console: ...`).
-- Verify that the App Check warning (`No AppCheckProvider installed`) is resolved and requests to Firebase succeed.
+- View own stories and verify they load and transition properly.
+- View other users' stories. Verify that tapping on the right advances to the next story segment of the current user.
+- Verify that if you reach the last story segment of a user, tapping right transitions to the next user.
+- Verify that manual horizontal swiping changes the active user correctly.
+- Verify that viewed stories are highlighted with a grey ring in the feed, while unviewed stories have a black ring.

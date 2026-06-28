@@ -3,12 +3,41 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../../models/notification_model.dart';
+import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../../services/notification_service.dart';
+import '../../services/user_service.dart';
 import '../profile/profile_screen.dart';
 
-class ActivityScreen extends StatelessWidget {
+class ActivityScreen extends StatefulWidget {
   const ActivityScreen({super.key});
+
+  @override
+  State<ActivityScreen> createState() => _ActivityScreenState();
+}
+
+class _ActivityScreenState extends State<ActivityScreen> {
+  Stream<List<NotificationModel>>? _notificationsStream;
+  String? _cachedUserId;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = Provider.of<UserProvider>(context, listen: false).user;
+      if (user != null) {
+        NotificationService().markAllAsRead(user.uid);
+      }
+    });
+  }
+
+  Stream<List<NotificationModel>> _getNotificationsStream(String userId) {
+    if (_notificationsStream == null || _cachedUserId != userId) {
+      _cachedUserId = userId;
+      _notificationsStream = NotificationService().getNotifications(userId);
+    }
+    return _notificationsStream!;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +49,7 @@ class ActivityScreen extends StatelessWidget {
         title: const Text('Thông báo', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
       body: StreamBuilder<List<NotificationModel>>(
-        stream: NotificationService().getNotifications(user.uid),
+        stream: _getNotificationsStream(user.uid),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -86,13 +115,12 @@ class ActivityScreen extends StatelessWidget {
                   timeago.format(notif.timestamp.toDate(), locale: 'vi'),
                   style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
-                trailing: _buildTrailing(notif),
+                trailing: _buildTrailing(notif, user),
                 onTap: () {
                   // Đánh dấu đã đọc
                   if (!notif.isRead) {
                     NotificationService().markAsRead(user.uid, notif.id);
                   }
-                  // TODO: Chuyển hướng tới bài viết hoặc profile tùy loại
                 },
               );
             },
@@ -115,29 +143,45 @@ class ActivityScreen extends StatelessWidget {
     }
   }
 
-  Widget? _buildTrailing(NotificationModel notif) {
+  Widget? _buildTrailing(NotificationModel notif, UserModel currentUser) {
     if (notif.type == 'follow') {
+      final isFollowing = currentUser.following.contains(notif.fromUserId);
       return GestureDetector(
         onTap: () {
-          // TODO: Toggle follow back
+          if (isFollowing) {
+            UserService().unfollowUser(
+              currentUserId: currentUser.uid,
+              targetUserId: notif.fromUserId,
+            );
+          } else {
+            UserService().followUser(
+              currentUserId: currentUser.uid,
+              targetUserId: notif.fromUserId,
+            );
+          }
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black, width: 1.5),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black,
-                offset: Offset(2, 2),
-                blurRadius: 0,
-              ),
-            ],
+            color: isFollowing ? Colors.grey[200] : Colors.black,
+            border: Border.all(
+              color: isFollowing ? Colors.grey[400]! : Colors.black,
+              width: 1.5,
+            ),
+            boxShadow: isFollowing
+                ? null
+                : const [
+                    BoxShadow(
+                      color: Colors.black,
+                      offset: Offset(2, 2),
+                      blurRadius: 0,
+                    ),
+                  ],
           ),
-          child: const Text(
-            'Theo dõi',
+          child: Text(
+            isFollowing ? 'Đang theo dõi' : 'Theo dõi lại',
             style: TextStyle(
-              color: Colors.black,
+              color: isFollowing ? Colors.grey[700] : Colors.white,
               fontWeight: FontWeight.w900,
               fontSize: 12,
             ),

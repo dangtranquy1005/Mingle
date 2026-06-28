@@ -79,7 +79,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 60),
 
               const Text(
-                'Instagay',
+                'Mingle',
                 style: TextStyle(
                   fontSize: 42,
                   fontWeight: FontWeight.bold,

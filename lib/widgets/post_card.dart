@@ -22,11 +22,14 @@ class PostCard extends StatefulWidget {
   State<PostCard> createState() => _PostCardState();
 }
 
-class _PostCardState extends State<PostCard> {
+class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin {
   int _currentImageIndex = 0;
   VideoPlayerController? _videoController;
   ChewieController? _chewieController;
   bool _showHeart = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -89,6 +92,7 @@ class _PostCardState extends State<PostCard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final currentUser = context.watch<UserProvider>().user;
     final isLiked = currentUser != null && widget.post.isLikedBy(currentUser.uid);
     final isSaved = currentUser != null && currentUser.savedPosts.contains(widget.post.postId);
@@ -377,6 +381,8 @@ class _PostCardState extends State<PostCard> {
         imageUrl: widget.post.mediaUrls.first,
         width: double.infinity,
         fit: BoxFit.cover,
+        fadeInDuration: Duration.zero,
+        fadeOutDuration: Duration.zero,
         placeholder: (_, __) => Container(
           height: 300,
           color: Colors.grey[200],
@@ -401,6 +407,8 @@ class _PostCardState extends State<PostCard> {
             itemBuilder: (_, index) => CachedNetworkImage(
               imageUrl: widget.post.mediaUrls[index],
               fit: BoxFit.cover,
+              fadeInDuration: Duration.zero,
+              fadeOutDuration: Duration.zero,
               placeholder: (_, __) => Container(
                 color: Colors.grey[200],
                 child: const Center(child: CircularProgressIndicator()),

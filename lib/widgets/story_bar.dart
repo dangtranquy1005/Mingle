@@ -21,8 +21,41 @@ class StoryBar extends StatelessWidget {
     final myStories = stories.where((s) => s.ownerId == currentUser.uid).toList();
     final otherStories = stories.where((s) => s.ownerId != currentUser.uid).toList();
 
+    // Sort own stories ascending by time
+    myStories.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+
+    // Group other users' stories by ownerId
+    final Map<String, UserStoriesGroup> otherGroupsMap = {};
+    for (var story in otherStories) {
+      if (!otherGroupsMap.containsKey(story.ownerId)) {
+        otherGroupsMap[story.ownerId] = UserStoriesGroup(
+          ownerId: story.ownerId,
+          username: story.username,
+          userPhotoUrl: story.userPhotoUrl,
+          stories: [],
+        );
+      }
+      otherGroupsMap[story.ownerId]!.stories.add(story);
+    }
+    final otherGroups = otherGroupsMap.values.toList();
+    for (var group in otherGroups) {
+      group.stories.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    }
+
+    // Combine them into a list of all user stories groups
+    final List<UserStoriesGroup> allGroups = [];
+    if (myStories.isNotEmpty) {
+      allGroups.add(UserStoriesGroup(
+        ownerId: currentUser.uid,
+        username: 'Tin của bạn',
+        userPhotoUrl: currentUser.photoUrl,
+        stories: myStories,
+      ));
+    }
+    allGroups.addAll(otherGroups);
+
     // The first item is always the current user's story or "add story" action
-    final itemCount = 1 + otherStories.length;
+    final itemCount = 1 + otherGroups.length;
 
     return SizedBox(
       height: 112,
@@ -44,8 +77,8 @@ class StoryBar extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) => StoryViewScreen(
-                        stories: [...myStories, ...otherStories],
-                        initialIndex: 0,
+                        userGroups: allGroups,
+                        initialUserIndex: 0,
                       ),
                     ),
                   );
@@ -126,24 +159,20 @@ class StoryBar extends StatelessWidget {
           }
 
           // Render other users' stories
-          final storyIndex = index - 1;
-          final story = otherStories[storyIndex];
-          final isViewed = story.viewers.contains(currentUser.uid);
+          final groupIndex = index - 1;
+          final group = otherGroups[groupIndex];
+          final isViewed = group.stories.every((story) => story.viewers.contains(currentUser.uid));
 
           return GestureDetector(
             onTap: () {
-              // Mark as viewed
-              StoryService().markStoryViewed(
-                storyId: story.storyId,
-                viewerId: currentUser.uid,
-              );
-              // Open story view screen starting at storyIndex
+              final initialUserIndex = allGroups.indexOf(group);
+              // Open story view screen starting at initialUserIndex
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (_) => StoryViewScreen(
-                    stories: otherStories,
-                    initialIndex: storyIndex,
+                    userGroups: allGroups,
+                    initialUserIndex: initialUserIndex,
                   ),
                 ),
               );
@@ -164,10 +193,10 @@ class StoryBar extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 28,
                       backgroundColor: Colors.grey[200],
-                      backgroundImage: story.userPhotoUrl.isNotEmpty
-                          ? CachedNetworkImageProvider(story.userPhotoUrl)
+                      backgroundImage: group.userPhotoUrl.isNotEmpty
+                          ? CachedNetworkImageProvider(group.userPhotoUrl)
                           : null,
-                      child: story.userPhotoUrl.isEmpty
+                      child: group.userPhotoUrl.isEmpty
                           ? const Icon(Icons.person, color: Colors.black)
                           : null,
                     ),
@@ -176,7 +205,7 @@ class StoryBar extends StatelessWidget {
                   SizedBox(
                     width: 64,
                     child: Text(
-                      story.username,
+                      group.username,
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 11),

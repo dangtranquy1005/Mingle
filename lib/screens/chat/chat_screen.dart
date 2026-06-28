@@ -244,6 +244,9 @@ class _ChatScreenState extends State<ChatScreen> {
     final currentUser = context.watch<UserProvider>().user;
     if (currentUser != null && (_messagesStream == null || _currentUserId != currentUser.uid)) {
       _currentUserId = currentUser.uid;
+      final chatId = widget.groupChat?.chatId ?? ChatService().getChatId(currentUser.uid, widget.otherUser!.uid);
+      ChatService().markChatAsRead(chatId, currentUser.uid);
+
       if (widget.groupChat != null) {
         _messagesStream = ChatService().getGroupMessages(widget.groupChat!.chatId);
       } else {
@@ -397,6 +400,19 @@ class _ChatScreenState extends State<ChatScreen> {
                                   }
                                   return true;
                                 }).toList();
+
+                                // Đánh dấu các tin nhắn chưa đọc từ đối phương là đã đọc
+                                final unreadMessages = messages.where((msg) =>
+                                    msg.senderId != currentUser.uid && !msg.isRead).toList();
+                                if (unreadMessages.isNotEmpty) {
+                                  final chatId = widget.groupChat?.chatId ??
+                                      ChatService().getChatId(currentUser.uid, widget.otherUser!.uid);
+                                  
+                                  ChatService().markChatAsRead(chatId, currentUser.uid);
+                                  for (var msg in unreadMessages) {
+                                    ChatService().markAsRead(chatId, msg.messageId);
+                                  }
+                                }
 
                                 _scrollToBottom();
 

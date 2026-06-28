@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:provider/provider.dart';
 import '../../providers/user_provider.dart';
+import '../../services/chat_service.dart';
+import '../../models/message_model.dart';
 import '../feed/feed_screen.dart';
 import '../search/search_screen.dart';
 import '../upload/upload_screen.dart';
@@ -33,7 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final screens = [
       const FeedScreen(),
       const SearchScreen(),
-      const UploadScreen(),
       const ChatListScreen(),
       ProfileScreen(userId: user?.uid ?? ''),
     ];
@@ -59,9 +60,22 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _buildNavItem(0, Icons.home_outlined, Icons.home_rounded),
               _buildNavItem(1, Icons.search_rounded, Icons.search_rounded),
-              _buildNavItem(2, Icons.add_circle_outline_rounded, Icons.add_circle_rounded),
-              _buildNavItem(3, Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded),
-              _buildNavItem(4, Icons.person_outline_rounded, Icons.person_rounded),
+              user == null
+                  ? _buildNavItem(2, Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded)
+                  : StreamBuilder<List<ChatModel>>(
+                      stream: ChatService().getChats(user.uid),
+                      builder: (context, snapshot) {
+                        final chats = snapshot.data ?? [];
+                        final hasUnread = chats.any((c) => c.readBy[user.uid] != true);
+                        return _buildNavItem(
+                          2,
+                          Icons.chat_bubble_outline_rounded,
+                          Icons.chat_bubble_rounded,
+                          hasBadge: hasUnread,
+                        );
+                      },
+                    ),
+              _buildNavItem(3, Icons.person_outline_rounded, Icons.person_rounded),
             ],
           ),
         ),
@@ -69,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildNavItem(int index, IconData inactiveIcon, IconData activeIcon) {
+  Widget _buildNavItem(int index, IconData inactiveIcon, IconData activeIcon, {bool hasBadge = false}) {
     final isActive = _currentIndex == index;
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
@@ -78,10 +92,29 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            isActive ? activeIcon : inactiveIcon,
-            color: isActive ? Colors.black : Colors.grey[500],
-            size: isActive ? 28 : 24,
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(
+                isActive ? activeIcon : inactiveIcon,
+                color: isActive ? Colors.black : Colors.grey[500],
+                size: isActive ? 28 : 24,
+              ),
+              if (hasBadge)
+                Positioned(
+                  top: -2,
+                  right: -2,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 2),
           Container(

@@ -27,6 +27,10 @@ void main() async {
   
   timeago.setLocaleMessages('vi', timeago.ViMessages());
   
+  // Tăng kích thước bộ nhớ đệm hình ảnh để tránh việc tải lại ảnh khi quay lại Feed
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 100 * 1024 * 1024; // 100 MB
+  PaintingBinding.instance.imageCache.maximumSize = 100; // 100 hình ảnh
+
   runApp(const MyApp());
 }
 
@@ -40,7 +44,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => UserProvider()),
       ],
       child: MaterialApp(
-        title: 'Instagray',
+        title: 'Mingle',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: const ColorScheme.light(

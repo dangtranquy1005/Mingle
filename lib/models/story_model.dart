@@ -50,3 +50,17 @@ class StoryModel {
     return now.difference(storyTime).inHours >= 24;
   }
 }
+
+class UserStoriesGroup {
+  final String ownerId;
+  final String username;
+  final String userPhotoUrl;
+  final List<StoryModel> stories;
+
+  UserStoriesGroup({
+    required this.ownerId,
+    required this.username,
+    required this.userPhotoUrl,
+    required this.stories,
+  });
+}

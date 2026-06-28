@@ -73,11 +73,15 @@ We transformed the remaining chat-related screens to conform to the design token
 
 ---
 
-## 8. Story View Screen Redesign (`story_view_screen.dart`)
-- **Instagram-Style Header**: Consolidated the progress indicators and story details (avatar, username, timestamp, and close button) under a single `SafeArea` and `Column` to prevent overlap and ensure pixel-perfect alignment.
-- **Inline Layout**: Aligned the username and elapsed time inline on a single row next to the user avatar (rather than vertically stacked).
-- **Text Shadows**: Added subtle drop shadows to text and icons in the header to ensure maximum legibility against bright or white story media.
-- **Dismiss Action**: Styled the close `x` button and aligned it at the far top-right corner.
+## 8. Instagram-Style Story Grouping & Navigation (`story_model.dart`, `story_bar.dart`, `story_view_screen.dart`)
+- **Grouped User Stories**: Added the `UserStoriesGroup` class to group stories by owner. Now, each user only appears once in the horizontal `StoryBar` on the home feed.
+- **View Status Ring Borders**: Avatars in the `StoryBar` display a black border if the user has unviewed stories, and a grey border if all stories in their group have been viewed.
+- **Horizontal PageView Transitions**: Re-implemented the `StoryViewScreen` to use a `PageView.builder`, allowing users to swipe horizontally between different user profiles.
+- **Tapping and Boundary Navigation**:
+  - Tapping the right side (> 1/3 screen width) of the screen advances to the next story segment of the current user. If it's their last story, it transitions to the next user's stories. If it's the last user's last story, the screen closes.
+  - Tapping the left side (< 1/3 screen width) goes back to the previous story segment. If it's their first story, it transitions back to the previous user's last story.
+- **Long Press to Pause & Hide UI**: Added gesture detection where holding down on the story screen pauses the playback timer and fades out the top progress bar and user details using an `AnimatedOpacity` transition. Releasing resumes playback and brings back the UI.
+- **Automatic View Tracking**: Stories are now automatically marked as viewed in Firestore when they start playing in the active view.
 
 ---
 
@@ -85,3 +89,55 @@ We transformed the remaining chat-related screens to conform to the design token
 - **Interactive Viewer**: Implemented a pinch-to-zoom and pan enabled `FullscreenImageViewer` using Flutter's `InteractiveViewer` widget.
 - **Tappable Messages**: Wrapped sent/received image messages in a `GestureDetector` to trigger the transition to the fullscreen view, styled with a black background and a simple close icon button.
 - **Caching Integration**: Integrated `CachedNetworkImage` inside the fullscreen viewer to ensure smooth, efficient loading of images with loading/error feedback.
+
+---
+
+## 11. Feed Image Reloading & Stream Optimization (`feed_screen.dart`, `post_card.dart`, `main.dart`)
+- **Cached Stream Subscriptions**: Stream instances for post feeds and active stories are now stored in `FeedScreen`'s state. When unrelated parent rebuilds occur (like saving a post), `StreamBuilder` reuses the same stream instances, preventing connection resets and screen reloading/scrolling issues.
+- **Widget State Preservation**: Implemented `AutomaticKeepAliveClientMixin` in `PostCard` to retain the states of visible feed posts when navigating away to other screens (like the Story Viewer) or during scrolling.
+- **Increased Memory Cache Limits**: Expanded Flutter's framework memory image cache to `100MB` and `100 images` inside `main.dart`. This ensures that heavy story media assets do not evict feed post images from memory, preventing any disk-reload flickering when popping back to the feed.
+
+---
+
+## 12. Notification Follow-Back Toggle & Stream Optimization (`activity_screen.dart`)
+- **Direct Interactive Follow/Unfollow**: Fully implemented the follow button toggle inside the notification listing screen (`ActivityScreen`).
+- **Visual Toggle States**:
+  - **Theo dõi lại (Follow Back)**: Displayed as a premium bold black button with white text and a solid Neo-Brutalist drop shadow when you are not following the user.
+  - **Đang theo dõi (Following)**: Displayed as a flat, shadowless, light-grey button with dark text and a subtle border when you are already following them back.
+- **Firebase Integration**: Tapping the button directly invokes `followUser` or `unfollowUser` in `UserService`, updating the local state and Firestore database in real-time.
+- **Cached Stream Subscription**: Converted `ActivityScreen` into a `StatefulWidget` and cached its notification stream instance. This prevents the screen from reloading, showing a spinner, or resetting scroll position when the current user's profile/following list updates upon clicking follow.
+
+---
+
+## 13. UI Clean-up: Removed Redundant Top Messaging Icon (`feed_screen.dart`)
+- **Action**: Removed the duplicate `Icons.send_outlined` messaging button from the top `AppBar` actions list in the main Feed screen.
+- **Rationale**: Since a primary, dedicated Messaging tab (`ChatListScreen`) already exists at index 3 in the bottom navigation bar, removing this top icon cleans up the top navigation space and avoids redundancy.
+
+---
+
+## 14. Unread Status Badges (Red Dots) for Notifications & Messages (`feed_screen.dart`, `home_screen.dart`, `chat_screen.dart`, `chat_service.dart`, `message_model.dart`, `notification_service.dart`, `activity_screen.dart`)
+- **Unread Notification Badge & Auto-Clear**: 
+  - Wrapped the top-right notification icon in `FeedScreen`'s `AppBar` in a `StreamBuilder` that listens to `NotificationService().getNotifications(user.uid)`. It displays a red dot badge at the top-right of the icon if any notification has `isRead == false`.
+  - Added a `markAllAsRead` method using Firestore batch writes.
+  - Automatically call `markAllAsRead` in `ActivityScreen`'s `initState` post-frame callback. Opening the notifications list instantly marks all notifications as read, clearing the home screen's red dot badge.
+- **Unread Messages Tracking (`readBy`)**:
+  - Added a `readBy` map property (`Map<String, bool>`) to `ChatModel` to record which participants have read the last message.
+  - Reset `readBy` to only contain the sender when sending a text, media, or shared post message in both 1-on-1 and group chats.
+  - Automatically call `markChatAsRead` to add the current user to the `readBy` map and mark individual messages as read when entering or viewing the `ChatScreen`.
+- **Bottom Navigation Message Badge**: Wrapped the bottom navigation bar's messaging item in `HomeScreen` in a `StreamBuilder` listening to `ChatService().getChats(user.uid)`. It renders a red dot badge above the chat icon if any active conversation has `readBy[user.uid] != true`.
+
+---
+
+## 15. Instagram-Style Content Creation on Profile Screen (`home_screen.dart`, `profile_screen.dart`)
+- **Bottom Bar Refactoring**: Removed the redundant post creation tab (`UploadScreen`) from the bottom navigation bar. Reduced bottom bar to 4 tabs: Home, Search, Messages (now index 2 with unread badge), and Profile (now index 3).
+- **Profile Story Creation Button**: Wrapped the avatar on the owner's profile screen (`isMyProfile == true`) in a `Stack` and overlaid a custom black-and-white plus sign button (`Icons.add`). Tapping this button navigates to `UploadScreen(initialTab: 1)` to upload a new story.
+- **Profile Post Creation Button**: Replaced the single full-width edit profile button with side-by-side, shadowed Neo-Brutalist buttons:
+  - **CHỈNH SỬA PROFILE**: White background, black text/border, opens `EditProfileScreen`.
+  - **THÊM BÀI VIẾT**: Black background, white text, black border, opens `UploadScreen(initialTab: 0)` to create a new post.
+
+---
+
+## 16. App Rebranding to "Mingle" (`main.dart`, `feed_screen.dart`, `login_screen.dart`, `register_screen.dart`, `notification_service.dart`, `AndroidManifest.xml`)
+- **UI & App Titles**: Replaced all visible "Instagay" and "Instagray" brand title strings with the new name **Mingle** across the main app initialization (`main.dart`), homepage header (`feed_screen.dart`), login header (`login_screen.dart`), and registration header (`register_screen.dart`).
+- **Android Manifest**: Changed the launcher label `android:label` to **Mingle** so that the installed app icon displays as "Mingle" on device home screens.
+- **Push Notification Channel**: Updated android platform notification channel settings to use `mingle_channel_id` and name it "Mingle Notifications".

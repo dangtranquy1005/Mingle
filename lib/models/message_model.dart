@@ -70,6 +70,7 @@ class ChatModel {
   final String groupImage;
   final Map<String, Timestamp> deletedAt; // Map of userId -> timestamp when they deleted/cleared the chat
   final String createdBy; // UID of the user who created this group/chat
+  final Map<String, bool> readBy; // Map of userId -> whether they read the last message
 
   ChatModel({
     required this.chatId,
@@ -82,10 +83,12 @@ class ChatModel {
     this.groupImage = '',
     this.deletedAt = const {},
     this.createdBy = '',
+    this.readBy = const {},
   });
 
   factory ChatModel.fromDoc(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
+    
     final deletedAtMap = data['deletedAt'] as Map<String, dynamic>? ?? {};
     final Map<String, Timestamp> deletedAt = {};
     deletedAtMap.forEach((key, value) {
@@ -93,6 +96,15 @@ class ChatModel {
         deletedAt[key] = value;
       }
     });
+
+    final readByMap = data['readBy'] as Map<String, dynamic>? ?? {};
+    final Map<String, bool> readBy = {};
+    readByMap.forEach((key, value) {
+      if (value is bool) {
+        readBy[key] = value;
+      }
+    });
+
     return ChatModel(
       chatId: data['chatId'] ?? '',
       participants: List<String>.from(data['participants'] ?? []),
@@ -104,6 +116,7 @@ class ChatModel {
       groupImage: data['groupImage'] ?? '',
       deletedAt: deletedAt,
       createdBy: data['createdBy'] ?? '',
+      readBy: readBy,
     );
   }
 
@@ -119,6 +132,7 @@ class ChatModel {
       'groupImage': groupImage,
       'deletedAt': deletedAt,
       'createdBy': createdBy,
+      'readBy': readBy,
     };
   }
 }

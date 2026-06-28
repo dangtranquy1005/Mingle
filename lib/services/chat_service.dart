@@ -47,6 +47,7 @@ class ChatService {
       'lastMessage': text,
       'lastMessageTime': Timestamp.now(),
       'lastSenderId': senderId,
+      'readBy': { senderId: true },
     }, SetOptions(merge: true));
 
     // Trigger push notification
@@ -116,6 +117,7 @@ class ChatService {
         'lastMessage': displayText,
         'lastMessageTime': Timestamp.now(),
         'lastSenderId': senderId,
+        'readBy': { senderId: true },
       }, SetOptions(merge: true));
 
       // Trigger push notification
@@ -168,6 +170,7 @@ class ChatService {
         'lastMessage': '📸 Bài viết được chia sẻ',
         'lastMessageTime': Timestamp.now(),
         'lastSenderId': senderId,
+        'readBy': { senderId: true },
       }, SetOptions(merge: true));
 
       // Trigger push notification
@@ -233,6 +236,12 @@ class ChatService {
         .update({'isRead': true});
   }
 
+  Future<void> markChatAsRead(String chatId, String userId) async {
+    await _db.collection('chats').doc(chatId).update({
+      'readBy.$userId': true,
+    });
+  }
+
   Future<ChatModel> createGroupChat({
     required String groupName,
     required List<String> participantIds,
@@ -248,6 +257,7 @@ class ChatService {
       groupName: groupName,
       groupImage: '',
       createdBy: participantIds.first,
+      readBy: { participantIds.first: true },
     );
 
     await _db.collection('chats').doc(chatId).set(chat.toMap());
@@ -295,6 +305,7 @@ class ChatService {
       'lastMessage': text,
       'lastMessageTime': Timestamp.now(),
       'lastSenderId': senderId,
+      'readBy': { senderId: true },
     });
   }
 
@@ -340,6 +351,7 @@ class ChatService {
         'lastMessage': displayText,
         'lastMessageTime': Timestamp.now(),
         'lastSenderId': senderId,
+        'readBy': { senderId: true },
       });
     } catch (e) {
       throw Exception('Lỗi gửi media: $e');
@@ -373,6 +385,7 @@ class ChatService {
         'lastMessage': '📸 Bài viết được chia sẻ',
         'lastMessageTime': Timestamp.now(),
         'lastSenderId': senderId,
+        'readBy': { senderId: true },
       });
     } catch (e) {
       throw Exception('Lỗi chia sẻ bài viết: $e');

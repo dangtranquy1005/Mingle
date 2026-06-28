@@ -1,7 +1,28 @@
-# Task Checklist - Neo-Brutalism Redesign (Chat Screens)
+# Task Checklist - Instagram-Style Story Grouping & Navigation
 
-- [x] Modify `lib/screens/chat/select_user_screen.dart` (Search bar, group action list tile, list avatars)
-- [x] Modify `lib/screens/chat/create_group_screen.dart` (Search bar, header text fields, list tile checkboxes & avatars)
-- [x] Modify `lib/screens/chat/add_members_screen.dart` (Search bar, checkboxes & avatars)
-- [x] Modify `lib/screens/chat/chat_information.dart` (Creator badge, avatar shadow/border, switch colors)
-- [x] Modify `lib/screens/chat/fullscreen_video_player.dart` (Progress bar colors)
+- [x] Add `UserStoriesGroup` class to `lib/models/story_model.dart`
+- [x] Refactor `lib/widgets/story_bar.dart` to group stories and pass grouped data
+- [x] Refactor `lib/screens/feed/story_view_screen.dart` with horizontal PageView and tapping navigation
+
+# Task Checklist - Unread Badges for Notifications & Messages
+
+- [x] Implement unread notification badge (red dot) in `FeedScreen`'s top AppBar
+- [x] Implement `readBy` field in `ChatModel` & database update logic in `ChatService`
+- [x] Implement marking messages & chats as read upon viewing `ChatScreen`
+- [x] Implement unread message badge (red dot) in `HomeScreen`'s bottom navigation bar
+- [x] Auto-clear notification red dot badge when entering `ActivityScreen`
+
+# Task Checklist - Instagram-Style Content Creation on Profile
+
+- [x] Remove the central Add Post tab (`UploadScreen`) from the bottom navigation bar in `HomeScreen`
+- [x] Adjust active screen tab indexes in bottom bar items
+- [x] Overlay a plus sign button (`Icons.add`) on the current user's profile avatar to upload stories
+- [x] Replace "Edit Profile" button with side-by-side "Edit Profile" and "Add Post" buttons
+
+# Task Checklist - Rebrand App to Mingle
+
+- [x] Change title in `MaterialApp` inside `main.dart`
+- [x] Change app name in `FeedScreen` title and welcome message
+- [x] Change app name in login and registration screens
+- [x] Change notification channel ID and name inside `NotificationService`
+- [x] Change android:label to "Mingle" in `AndroidManifest.xml`

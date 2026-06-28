@@ -77,9 +77,9 @@ class NotificationService {
   }) async {
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
-      'instagay_channel_id',
-      'Instagay Notifications',
-      channelDescription: 'Channel for Instagay notifications',
+      'mingle_channel_id',
+      'Mingle Notifications',
+      channelDescription: 'Channel for Mingle notifications',
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
@@ -261,5 +261,26 @@ class NotificationService {
         .collection('notifications')
         .doc(notificationId)
         .update({'isRead': true});
+  }
+
+  Future<void> markAllAsRead(String userId) async {
+    try {
+      final querySnapshot = await _db
+          .collection('users')
+          .doc(userId)
+          .collection('notifications')
+          .where('isRead', isEqualTo: false)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) return;
+
+      final batch = _db.batch();
+      for (var doc in querySnapshot.docs) {
+        batch.update(doc.reference, {'isRead': true});
+      }
+      await batch.commit();
+    } catch (e) {
+      print('Error marking all notifications as read: $e');
+    }
   }
 }
