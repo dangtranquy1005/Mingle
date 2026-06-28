@@ -88,13 +88,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ? const SizedBox(
               height: 16,
               width: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3B5998)),
+              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
             )
                 : const Text(
               'Lưu',
               style: TextStyle(
-                color: Color(0xFF3B5998),
-                fontWeight: FontWeight.bold,
+                color: Colors.black,
+                fontWeight: FontWeight.w900,
                 fontSize: 16,
               ),
             ),
@@ -113,18 +113,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFEFEFEF), width: 2),
+                      border: Border.all(color: Colors.black, width: 2),
                     ),
                     child: CircleAvatar(
                       radius: 50,
-                      backgroundColor: const Color(0xFFF7F7F7),
+                      backgroundColor: Colors.grey[200],
                       backgroundImage: _newAvatar != null
                           ? FileImage(_newAvatar!)
                           : (user?.photoUrl.isNotEmpty == true
                           ? NetworkImage(user!.photoUrl) as ImageProvider
                           : null),
                       child: user?.photoUrl.isEmpty == true && _newAvatar == null
-                          ? const Icon(Icons.person, size: 50, color: Colors.black54)
+                          ? const Icon(Icons.person, size: 50, color: Colors.black)
                           : null,
                     ),
                   ),
@@ -136,11 +136,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFEFEFEF), width: 1.5),
+                        border: Border.all(color: Colors.black, width: 1.5),
                       ),
                       child: const Icon(
                         Icons.camera_alt,
-                        color: Color(0xFF3B5998),
+                        color: Colors.black,
                         size: 16,
                       ),
                     ),
@@ -153,8 +153,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const Text(
               'Đổi ảnh đại diện',
               style: TextStyle(
-                color: Color(0xFF3B5998),
-                fontWeight: FontWeight.bold,
+                color: Colors.black,
+                fontWeight: FontWeight.w900,
+                decoration: TextDecoration.underline,
               ),
             ),
 
@@ -165,23 +166,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               controller: _bioController,
               maxLines: 3,
               maxLength: 150,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'Giới thiệu bản thân',
-                labelStyle: TextStyle(color: Colors.grey[700], fontWeight: FontWeight.bold),
+                labelStyle: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
                 hintText: 'Viết gì đó về bạn...',
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 2.5),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 2.5),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF3B5998), width: 1.5),
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 3),
                 ),
               ),
             ),

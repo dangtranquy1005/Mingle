@@ -36,16 +36,16 @@ class _ChatListScreenState extends State<ChatListScreen> {
     return null;
   }
 
-  Future<List<UserModel>> _getSuggestedUsers(String currentUserId) async {
+  Future<List<UserModel>> _getSuggestedUsers(String currentUserId, Set<String> messagedUserIds) async {
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('users')
-          .limit(10)
+          .limit(20)
           .get();
       
       final users = snapshot.docs
           .map((doc) => UserModel.fromDoc(doc))
-          .where((user) => user.uid != currentUserId)
+          .where((user) => user.uid != currentUserId && !messagedUserIds.contains(user.uid))
           .toList();
       
       return users;
@@ -60,8 +60,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tin nhắn', style: TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: true,
+        title: Text(
+          currentUser?.username ?? 'Tin nhắn',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: false,
         actions: [
           IconButton(
             onPressed: () {
@@ -95,29 +98,48 @@ class _ChatListScreenState extends State<ChatListScreen> {
             return _buildEmptyState(currentUser);
           }
 
+          // Extract UIDs of users we have already chatted with
+          final messagedUserIds = chats
+              .where((c) => !c.isGroup)
+              .expand((c) => c.participants)
+              .where((uid) => uid != currentUser.uid)
+              .toSet();
+
           return ListView.builder(
-            itemCount: chats.length + 1,
+            itemCount: chats.length + 2, // 1 for suggestions, 1 for "Tin nhắn" title, then chats
             itemBuilder: (context, index) {
-              // Phần gợi ý user ở đầu danh sách
               if (index == 0) {
-                return _buildSuggestedUsersSection(currentUser);
+                return _buildSuggestedUsersSection(currentUser, messagedUserIds);
+              }
+              if (index == 1) {
+                return const Padding(
+                  padding: EdgeInsets.only(left: 16, top: 12, bottom: 8),
+                  child: Text(
+                    'Tin nhắn',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                );
               }
 
-              final chat = chats[index - 1];
+              final chat = chats[index - 2];
               if (chat.isGroup) {
                 return ListTile(
                   leading: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
+                      border: Border.all(color: Colors.black, width: 1.5),
                     ),
                     child: CircleAvatar(
-                      backgroundColor: const Color(0xFFF7F7F7),
+                      backgroundColor: Colors.grey[200],
                       backgroundImage: chat.groupImage.isNotEmpty
                           ? NetworkImage(chat.groupImage)
                           : null,
                       child: chat.groupImage.isEmpty
-                          ? const Icon(Icons.group, color: Colors.black54)
+                          ? const Icon(Icons.group, color: Colors.black)
                           : null,
                     ),
                   ),
@@ -169,15 +191,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     leading: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
+                        border: Border.all(color: Colors.black, width: 1.5),
                       ),
                       child: CircleAvatar(
-                        backgroundColor: const Color(0xFFF7F7F7),
+                        backgroundColor: Colors.grey[200],
                         backgroundImage: otherUser.photoUrl.isNotEmpty
                             ? NetworkImage(otherUser.photoUrl)
                             : null,
                         child: otherUser.photoUrl.isEmpty
-                            ? const Icon(Icons.person, color: Colors.black54)
+                            ? const Icon(Icons.person, color: Colors.black)
                             : null,
                       ),
                     ),
@@ -231,15 +253,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
           const Text('Chưa có tin nhắn nào'),
           const SizedBox(height: 8),
           const SizedBox(height: 40),
-          _buildSuggestedUsersSection(currentUser),
+          _buildSuggestedUsersSection(currentUser, {}),
         ],
       ),
     );
   }
 
-  Widget _buildSuggestedUsersSection(UserModel currentUser) {
+  Widget _buildSuggestedUsersSection(UserModel currentUser, Set<String> messagedUserIds) {
     return FutureBuilder<List<UserModel>>(
-      future: _getSuggestedUsers(currentUser.uid),
+      future: _getSuggestedUsers(currentUser.uid, messagedUserIds),
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const SizedBox.shrink();
@@ -251,18 +273,18 @@ class _ChatListScreenState extends State<ChatListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Text(
                 'Gợi ý cho bạn',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.grey[800],
                 ),
               ),
             ),
             SizedBox(
-              height: 120,
+              height: 95,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -285,31 +307,31 @@ class _ChatListScreenState extends State<ChatListScreen> {
                           Stack(
                             children: [
                               Container(
-                                width: 80,
-                                height: 80,
+                                width: 56,
+                                height: 56,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: const Color(0xFFEFEFEF),
-                                    width: 1.0,
+                                    color: Colors.black,
+                                    width: 1.5,
                                   ),
                                 ),
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(40),
+                                  borderRadius: BorderRadius.circular(28),
                                   child: user.photoUrl.isNotEmpty
                                       ? Image.network(
                                           user.photoUrl,
                                           fit: BoxFit.cover,
                                           errorBuilder: (context, error, stackTrace) {
                                             return Container(
-                                              color: const Color(0xFFF7F7F7),
-                                              child: const Icon(Icons.person, size: 40, color: Colors.black54),
+                                              color: Colors.grey[200],
+                                              child: const Icon(Icons.person, size: 28, color: Colors.black),
                                             );
                                           },
                                         )
                                       : Container(
-                                          color: const Color(0xFFF7F7F7),
-                                          child: const Icon(Icons.person, size: 40, color: Colors.black54),
+                                          color: Colors.grey[200],
+                                          child: const Icon(Icons.person, size: 28, color: Colors.black),
                                         ),
                                 ),
                               ),
@@ -317,11 +339,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 bottom: 0,
                                 right: 0,
                                 child: Container(
-                                  width: 24,
-                                  height: 24,
+                                  width: 18,
+                                  height: 18,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: const Color(0xFFF5236E),
+                                    color: Colors.black,
                                     border: Border.all(
                                       color: Colors.white,
                                       width: 1.5,
@@ -330,22 +352,22 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                   child: const Icon(
                                     Icons.add,
                                     color: Colors.white,
-                                    size: 14,
+                                    size: 11,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 4),
                           SizedBox(
-                            width: 80,
+                            width: 60,
                             child: Text(
                               user.username,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -357,7 +379,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 },
               ),
             ),
-            const Divider(height: 24),
+            const Divider(height: 16, thickness: 2, color: Colors.black),
           ],
         );
       },

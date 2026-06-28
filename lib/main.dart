@@ -40,13 +40,13 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => UserProvider()),
       ],
       child: MaterialApp(
-        title: 'Mingle',
+        title: 'Instagray',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: const ColorScheme.light(
-            primary: Color(0xFF3B5998),
+            primary: Colors.black,
             onPrimary: Colors.white,
-            secondary: Color(0xFFF5236E),
+            secondary: Colors.black,
             onSecondary: Colors.white,
             surface: Colors.white,
             onSurface: Colors.black,
@@ -60,25 +60,25 @@ class MyApp extends StatelessWidget {
             centerTitle: false,
             titleTextStyle: TextStyle(
               color: Colors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
+              fontSize: 20,
+              fontWeight: FontWeight.w900, // Extra bold for Neo-Brutalism
             ),
             shape: Border(
-              bottom: BorderSide(color: Color(0xFFEFEFEF), width: 0.5),
+              bottom: BorderSide(color: Colors.black, width: 2),
             ),
           ),
-          scaffoldBackgroundColor: const Color(0xFFF7F7F7),
+          scaffoldBackgroundColor: Colors.white,
           dividerTheme: const DividerThemeData(
-            color: Color(0xFFEFEFEF),
-            thickness: 0.5,
-            space: 1,
+            color: Colors.black,
+            thickness: 2,
+            space: 2,
           ),
-          tabBarTheme: const TabBarTheme(
-            indicatorColor: Color(0xFFF5236E),
-            labelColor: Color(0xFFF5236E),
-            unselectedLabelColor: Colors.grey,
+          tabBarTheme: TabBarTheme(
+            indicatorColor: Colors.black,
+            labelColor: Colors.black,
+            unselectedLabelColor: Colors.grey[600],
             indicatorSize: TabBarIndicatorSize.tab,
-            labelStyle: TextStyle(fontWeight: FontWeight.w600),
+            labelStyle: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
         home: const AuthWrapper(),

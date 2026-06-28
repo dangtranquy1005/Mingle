@@ -20,7 +20,7 @@ class ShareBottomSheet extends StatefulWidget {
 
 class _ShareBottomSheetState extends State<ShareBottomSheet> {
   late Future<List<UserModel>> _usersFuture;
-  bool _isSharing = false;
+  String? _sharingUserId;
 
   @override
   void initState() {
@@ -48,7 +48,7 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
   Future<void> _shareToUser(UserModel user) async {
     if (widget.currentUserId == null) return;
 
-    setState(() => _isSharing = true);
+    setState(() => _sharingUserId = user.uid);
 
     try {
       // Gửi shared post vào chat
@@ -59,7 +59,7 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
       );
 
       if (mounted) {
-        setState(() => _isSharing = false);
+        setState(() => _sharingUserId = null);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Đã chia sẻ bài viết cho ${user.username}')),
         );
@@ -67,7 +67,7 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isSharing = false);
+        setState(() => _sharingUserId = null);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Lỗi: $e')),
         );
@@ -81,9 +81,8 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
       height: MediaQuery.of(context).size.height * 0.7,
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
+        border: Border(
+          top: BorderSide(color: Colors.black, width: 2.5),
         ),
       ),
       child: Column(
@@ -98,17 +97,17 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
                   'Chia sẻ bài viết',
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(Icons.close, color: Colors.black54),
+                  child: const Icon(Icons.close, color: Colors.black),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 0.5, color: Color(0xFFEFEFEF)),
+          const Divider(height: 2, thickness: 2, color: Colors.black),
 
           // Users List
           Expanded(
@@ -116,7 +115,7 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
               future: _usersFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: Color(0xFF3B5998)));
+                  return const Center(child: CircularProgressIndicator(color: Colors.black));
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
@@ -135,28 +134,28 @@ class _ShareBottomSheetState extends State<ShareBottomSheet> {
                       leading: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
+                          border: Border.all(color: Colors.black, width: 1.5),
                         ),
                         child: CircleAvatar(
-                          backgroundColor: const Color(0xFFF7F7F7),
+                          backgroundColor: Colors.grey[200],
                           backgroundImage: user.photoUrl.isNotEmpty
                               ? NetworkImage(user.photoUrl)
                               : null,
                           child: user.photoUrl.isEmpty
-                              ? const Icon(Icons.person, color: Colors.black54)
+                              ? const Icon(Icons.person, color: Colors.black)
                               : null,
                         ),
                       ),
-                      title: Text(user.username, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      title: Text(user.username, style: const TextStyle(fontWeight: FontWeight.w900)),
                       subtitle: Text(user.email, style: const TextStyle(fontSize: 12)),
-                      trailing: _isSharing
+                      trailing: _sharingUserId == user.uid
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF3B5998)),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
                             )
                           : null,
-                      onTap: _isSharing ? null : () => _shareToUser(user),
+                      onTap: _sharingUserId != null ? null : () => _shareToUser(user),
                     );
                   },
                 );

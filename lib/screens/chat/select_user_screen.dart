@@ -84,16 +84,16 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
               onChanged: _filterUsers,
               decoration: InputDecoration(
                 hintText: 'Tìm kiếm người dùng...',
-                prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                prefixIcon: const Icon(Icons.search, color: Colors.black),
                 filled: true,
                 fillColor: Colors.white,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
+                enabledBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 2),
                 ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF3B5998), width: 1.5),
+                focusedBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.zero,
+                  borderSide: BorderSide(color: Colors.black, width: 3),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
               ),
@@ -109,16 +109,16 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
                   leading: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
+                      border: Border.all(color: Colors.black, width: 1.5),
                     ),
                     child: const CircleAvatar(
-                      backgroundColor: Color(0xFF3B5998),
+                      backgroundColor: Colors.black,
                       child: Icon(Icons.group_add, color: Colors.white),
                     ),
                   ),
                   title: const Text(
                     'Tạo nhóm mới',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
                   ),
                   onTap: () {
                     Navigator.pushReplacement(
@@ -129,7 +129,7 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
                     );
                   },
                 ),
-                const Divider(height: 1, thickness: 0.5, color: Color(0xFFEFEFEF)),
+                const Divider(height: 2, thickness: 2, color: Colors.black),
                 Expanded(
                   child: _filteredUsers.isEmpty
                       ? Center(
@@ -156,16 +156,15 @@ class _SelectUserScreenState extends State<SelectUserScreen> {
                               leading: Container(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
+                                  border: Border.all(color: Colors.black, width: 1.5),
                                 ),
                                 child: CircleAvatar(
                                   radius: 24,
-                                  backgroundColor: const Color(0xFFF7F7F7),
                                   backgroundImage: user.photoUrl.isNotEmpty
                                       ? NetworkImage(user.photoUrl)
                                       : null,
                                   child: user.photoUrl.isEmpty
-                                      ? const Icon(Icons.person, size: 24, color: Colors.black54)
+                                      ? const Icon(Icons.person, size: 24)
                                       : null,
                                 ),
                               ),

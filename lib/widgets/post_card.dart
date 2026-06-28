@@ -104,15 +104,28 @@ class _PostCardState extends State<PostCard> {
         }
       },
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: const BoxDecoration(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
           color: Colors.white,
+          border: Border.all(color: Colors.black, width: 2.5),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black,
+              offset: Offset(4, 4),
+              blurRadius: 0,
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // ========== HEADER ==========
             Container(
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Colors.black, width: 2),
+                ),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Row(
                 children: [
@@ -120,14 +133,19 @@ class _PostCardState extends State<PostCard> {
                     onTap: () => Navigator.push(context, MaterialPageRoute(
                       builder: (_) => ProfileScreen(userId: widget.post.ownerId),
                     )),
-                    child: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.grey[200],
-                      backgroundImage: widget.post.userPhotoUrl.isNotEmpty
-                          ? CachedNetworkImageProvider(widget.post.userPhotoUrl)
-                          : null,
-                      child: widget.post.userPhotoUrl.isEmpty
-                          ? const Icon(Icons.person, color: Colors.black54) : null,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black, width: 1.5),
+                      ),
+                      child: CircleAvatar(
+                        radius: 18,
+                        backgroundImage: widget.post.userPhotoUrl.isNotEmpty
+                            ? CachedNetworkImageProvider(widget.post.userPhotoUrl)
+                            : null,
+                        child: widget.post.userPhotoUrl.isEmpty
+                            ? const Icon(Icons.person, color: Colors.black) : null,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -138,7 +156,7 @@ class _PostCardState extends State<PostCard> {
                       )),
                       child: Text(
                         widget.post.username,
-                        style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                        style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black),
                       ),
                     ),
                   ),
@@ -159,7 +177,11 @@ class _PostCardState extends State<PostCard> {
             GestureDetector(
               onDoubleTap: () => _handleDoubleTapLike(currentUser?.uid, isLiked),
               child: Container(
-                decoration: const BoxDecoration(),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: Colors.black, width: 2),
+                  ),
+                ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -204,21 +226,38 @@ class _PostCardState extends State<PostCard> {
                     },
                     icon: Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: isLiked ? const Color(0xFFF5236E) : Colors.black87,
+                      color: Colors.black,
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.push(context, MaterialPageRoute(
                       builder: (_) => CommentScreen(post: widget.post),
                     )),
-                    icon: const Icon(Icons.chat_bubble_outline, color: Colors.black87),
+                    icon: const Icon(Icons.chat_bubble_outline, color: Colors.black),
                   ),
                   IconButton(
                     onPressed: () => _showShareBottomSheet(context, currentUser?.uid),
-                    icon: const Icon(Icons.send_outlined, color: Colors.black87),
+                    icon: const Icon(Icons.ios_share, color: Colors.black),
                   ),
                   const Spacer(),
-                  // Bookmark/Save Button
+
+                  // Chỉ số ảnh (nếu nhiều ảnh)
+                  if (widget.post.isMultiple && !widget.post.isVideo)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        border: Border.all(color: Colors.black, width: 1.5),
+                      ),
+                      child: Text(
+                        '${_currentImageIndex + 1}/${widget.post.mediaUrls.length}',
+                        style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+
+                  const Spacer(),
+
+                  // Nút Save/Bookmark
                   IconButton(
                     onPressed: () {
                       if (currentUser != null) {
@@ -227,28 +266,31 @@ class _PostCardState extends State<PostCard> {
                         } else {
                           UserService().savePost(currentUser.uid, widget.post.postId);
                         }
+                        // Cập nhật lại UI user provider locally
                         context.read<UserProvider>().loadUser();
                       }
                     },
                     icon: Icon(
                       isSaved ? Icons.bookmark : Icons.bookmark_border,
-                      color: isSaved ? const Color(0xFF3B5998) : Colors.black87,
+                      color: Colors.black,
                     ),
                   ),
                 ],
               ),
             ),
 
+            const Divider(color: Colors.black, thickness: 1.5, height: 1.5),
+
             // ========== CONTENT AREA (padded) ==========
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // ========== LƯỢT LIKE ==========
                   Text(
                     '${widget.post.likeCount} lượt thích',
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 14),
+                    style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black, fontSize: 14),
                   ),
                   const SizedBox(height: 6),
 
@@ -256,11 +298,11 @@ class _PostCardState extends State<PostCard> {
                   if (widget.post.description.isNotEmpty)
                     RichText(
                       text: TextSpan(
-                        style: const TextStyle(color: Colors.black87, fontSize: 13.5),
+                        style: const TextStyle(color: Colors.black, fontSize: 13.5),
                         children: [
                           TextSpan(
                             text: '${widget.post.username} ',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(fontWeight: FontWeight.w900),
                           ),
                           TextSpan(text: widget.post.description),
                         ],
@@ -285,9 +327,10 @@ class _PostCardState extends State<PostCard> {
                           commentCount > 0
                               ? 'Xem tất cả $commentCount bình luận'
                               : 'Chưa có bình luận nào',
-                          style: TextStyle(
-                            color: Colors.grey[500],
+                          style: const TextStyle(
+                            color: Colors.grey,
                             fontSize: 13,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       );
@@ -299,7 +342,7 @@ class _PostCardState extends State<PostCard> {
                   // ========== THỜI GIAN ==========
                   Text(
                     timeago.format(widget.post.timestamp.toDate(), locale: 'vi'),
-                    style: TextStyle(color: Colors.grey[400], fontSize: 11),
+                    style: const TextStyle(color: Colors.grey, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -317,13 +360,11 @@ class _PostCardState extends State<PostCard> {
         child: Chewie(controller: _chewieController!),
       );
     }
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Container(
-        color: Colors.black,
-        child: const Center(
-          child: CircularProgressIndicator(color: Colors.white),
-        ),
+    return Container(
+      height: 300,
+      color: Colors.black,
+      child: const Center(
+        child: CircularProgressIndicator(color: Colors.white),
       ),
     );
   }
@@ -332,29 +373,29 @@ class _PostCardState extends State<PostCard> {
     if (widget.post.mediaUrls.isEmpty) return const SizedBox.shrink();
 
     if (widget.post.mediaUrls.length == 1) {
-      return AspectRatio(
-        aspectRatio: 1,
-        child: CachedNetworkImage(
-          imageUrl: widget.post.mediaUrls.first,
-          fit: BoxFit.cover,
-          placeholder: (_, __) => Container(
-            color: Colors.grey[200],
-            child: const Center(child: CircularProgressIndicator()),
-          ),
-          errorWidget: (_, __, ___) => Container(
-            color: Colors.grey[200],
-            child: const Icon(Icons.error),
-          ),
+      return CachedNetworkImage(
+        imageUrl: widget.post.mediaUrls.first,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        placeholder: (_, __) => Container(
+          height: 300,
+          color: Colors.grey[200],
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+        errorWidget: (_, __, ___) => Container(
+          height: 300,
+          color: Colors.grey[200],
+          child: const Icon(Icons.error),
         ),
       );
     }
 
     // Nhiều ảnh → PageView (swipe)
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Stack(
-        children: [
-          PageView.builder(
+    return Stack(
+      children: [
+        SizedBox(
+          height: 300,
+          child: PageView.builder(
             itemCount: widget.post.mediaUrls.length,
             onPageChanged: (index) => setState(() => _currentImageIndex = index),
             itemBuilder: (_, index) => CachedNetworkImage(
@@ -366,51 +407,31 @@ class _PostCardState extends State<PostCard> {
               ),
             ),
           ),
-          // Dots indicator
-          Positioned(
-            bottom: 12,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                widget.post.mediaUrls.length,
-                (index) => Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _currentImageIndex == index
-                        ? Colors.white
-                        : Colors.white.withOpacity(0.5),
-                  ),
+        ),
+        // Dots indicator
+        Positioned(
+          bottom: 8,
+          left: 0,
+          right: 0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              widget.post.mediaUrls.length,
+                  (index) => Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: _currentImageIndex == index ? 8 : 6,
+                height: _currentImageIndex == index ? 8 : 6,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _currentImageIndex == index
+                      ? Colors.white
+                      : Colors.white.withOpacity(0.5),
                 ),
               ),
             ),
           ),
-          // Image count overlay
-          Positioned(
-            top: 12,
-            right: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.7),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                '${_currentImageIndex + 1}/${widget.post.mediaUrls.length}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -182,12 +182,12 @@ class _UploadScreenState extends State<UploadScreen>
         ),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: const Color(0xFFF5236E),
-          labelColor: const Color(0xFFF5236E),
+          indicatorColor: Colors.black,
+          labelColor: Colors.black,
           unselectedLabelColor: Colors.grey,
           indicatorSize: TabBarIndicatorSize.tab,
           indicatorWeight: 2,
-          dividerColor: const Color(0xFFEFEFEF),
+          dividerColor: Colors.grey[200],
           tabs: const [
             Tab(text: 'Bài đăng'),
             Tab(text: 'Story'),
@@ -225,17 +225,17 @@ class _UploadScreenState extends State<UploadScreen>
               filled: true,
               hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
               contentPadding: const EdgeInsets.all(12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 2.5),
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
+              enabledBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 2.5),
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFF3B5998), width: 1),
+              focusedBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 3),
               ),
             ),
           ),
@@ -248,8 +248,15 @@ class _UploadScreenState extends State<UploadScreen>
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
-                color: _isLoading ? const Color(0xFF3B5998).withOpacity(0.5) : const Color(0xFF3B5998),
-                borderRadius: BorderRadius.circular(8),
+                color: _isLoading ? Colors.grey[300] : Colors.white,
+                border: Border.all(color: Colors.black, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black,
+                    offset: Offset(4, 4),
+                    blurRadius: 0,
+                  ),
+                ],
               ),
               alignment: Alignment.center,
               child: _isLoading
@@ -257,16 +264,17 @@ class _UploadScreenState extends State<UploadScreen>
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: Colors.black,
                         strokeWidth: 2,
                       ),
                     )
                   : const Text(
-                      'Đăng bài viết',
+                      'ĐĂNG BÀI VIẾT',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                        fontSize: 15,
                       ),
                     ),
             ),
@@ -368,8 +376,14 @@ class _UploadScreenState extends State<UploadScreen>
           width: double.infinity,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFEFEFEF), width: 1.2),
+            border: Border.all(color: Colors.black, width: 2.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black,
+                offset: Offset(4, 4),
+                blurRadius: 0,
+              ),
+            ],
           ),
           child: const Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -377,15 +391,16 @@ class _UploadScreenState extends State<UploadScreen>
               Icon(
                 Icons.add_photo_alternate_outlined,
                 size: 48,
-                color: Color(0xFF3B5998),
+                color: Colors.black,
               ),
               SizedBox(height: 12),
               Text(
-                'Chạm để chọn ảnh hoặc video',
+                'CHẠM ĐỂ CHỌN ẢNH HOẶC VIDEO',
                 style: TextStyle(
-                  color: Color(0xFF3B5998),
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.0,
                 ),
               ),
             ],
@@ -394,24 +409,29 @@ class _UploadScreenState extends State<UploadScreen>
       );
     }
 
-    // Wrap selected media preview with a clean card container
+    // Wrap selected media preview with a Neo-Brutalist container
     return Column(
       children: [
         Container(
-          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFEFEFEF), width: 1.2),
+            border: Border.all(color: Colors.black, width: 2.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black,
+                offset: Offset(4, 4),
+                blurRadius: 0,
+              ),
+            ],
           ),
           child: mediaWidget,
         ),
         const SizedBox(height: 16),
         TextButton.icon(
           onPressed: _showMediaSelectionOptions,
-          icon: const Icon(Icons.sync, size: 16, color: Color(0xFF3B5998)),
+          icon: const Icon(Icons.sync, size: 16, color: Colors.black),
           label: const Text(
             'Chọn phương tiện khác',
-            style: TextStyle(color: Color(0xFF3B5998), fontWeight: FontWeight.bold, fontSize: 13),
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13),
           ),
         ),
       ],
@@ -430,29 +450,33 @@ class _UploadScreenState extends State<UploadScreen>
               width: double.infinity,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEFEFEF), width: 1.2),
+                border: Border.all(color: Colors.black, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black,
+                    offset: Offset(4, 4),
+                    blurRadius: 0,
+                  ),
+                ],
               ),
               child: _imageFiles.isNotEmpty
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.file(_imageFiles.first, fit: BoxFit.cover),
-                    )
+                  ? Image.file(_imageFiles.first, fit: BoxFit.cover)
                   : const Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.add_photo_alternate_outlined,
                           size: 48,
-                          color: Color(0xFF3B5998),
+                          color: Colors.black,
                         ),
                         SizedBox(height: 12),
                         Text(
-                          'Chạm để chọn ảnh Story',
+                          'CHẠM ĐỂ CHỌN ẢNH STORY',
                           style: TextStyle(
-                            color: Color(0xFF3B5998),
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.0,
                           ),
                         ),
                       ],
@@ -463,10 +487,10 @@ class _UploadScreenState extends State<UploadScreen>
             const SizedBox(height: 16),
             TextButton.icon(
               onPressed: _showStoryImageOptions,
-              icon: const Icon(Icons.sync, size: 16, color: Color(0xFF3B5998)),
+              icon: const Icon(Icons.sync, size: 16, color: Colors.black),
               label: const Text(
                 'Chọn ảnh khác',
-                style: TextStyle(color: Color(0xFF3B5998), fontWeight: FontWeight.bold, fontSize: 13),
+                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13),
               ),
             ),
           ],
@@ -481,8 +505,15 @@ class _UploadScreenState extends State<UploadScreen>
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
-                color: _isLoading ? const Color(0xFF3B5998).withOpacity(0.5) : const Color(0xFF3B5998),
-                borderRadius: BorderRadius.circular(8),
+                color: _isLoading ? Colors.grey[300] : Colors.white,
+                border: Border.all(color: Colors.black, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black,
+                    offset: Offset(4, 4),
+                    blurRadius: 0,
+                  ),
+                ],
               ),
               alignment: Alignment.center,
               child: _isLoading
@@ -490,16 +521,17 @@ class _UploadScreenState extends State<UploadScreen>
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: Colors.black,
                         strokeWidth: 2,
                       ),
                     )
                   : const Text(
-                      'Đăng Story',
+                      'ĐĂNG STORY',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                        fontSize: 15,
                       ),
                     ),
             ),
@@ -514,16 +546,13 @@ class _UploadScreenState extends State<UploadScreen>
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-        ),
+        borderRadius: BorderRadius.zero,
       ),
       builder: (_) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined, color: Colors.black87),
+              leading: const Icon(Icons.photo_library_outlined, color: Colors.black),
               title: const Text('Chọn ảnh từ thư viện'),
               onTap: () {
                 Navigator.pop(context);
@@ -531,7 +560,7 @@ class _UploadScreenState extends State<UploadScreen>
               },
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black87),
+              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black),
               title: const Text('Chụp ảnh mới'),
               onTap: () {
                 Navigator.pop(context);
@@ -540,7 +569,7 @@ class _UploadScreenState extends State<UploadScreen>
             ),
             const Divider(height: 1),
             ListTile(
-              leading: const Icon(Icons.video_library_outlined, color: Colors.black87),
+              leading: const Icon(Icons.video_library_outlined, color: Colors.black),
               title: const Text('Chọn video từ thư viện'),
               subtitle: const Text('Tối đa 3 phút', style: TextStyle(fontSize: 12, color: Colors.grey)),
               onTap: () {
@@ -549,7 +578,7 @@ class _UploadScreenState extends State<UploadScreen>
               },
             ),
             ListTile(
-              leading: const Icon(Icons.videocam_outlined, color: Colors.black87),
+              leading: const Icon(Icons.videocam_outlined, color: Colors.black),
               title: const Text('Quay video mới'),
               onTap: () {
                 Navigator.pop(context);
@@ -567,16 +596,13 @@ class _UploadScreenState extends State<UploadScreen>
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-        ),
+        borderRadius: BorderRadius.zero,
       ),
       builder: (_) => SafeArea(
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined, color: Colors.black87),
+              leading: const Icon(Icons.photo_library_outlined, color: Colors.black),
               title: const Text('Chọn ảnh từ thư viện'),
               onTap: () {
                 Navigator.pop(context);
@@ -584,7 +610,7 @@ class _UploadScreenState extends State<UploadScreen>
               },
             ),
             ListTile(
-              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black87),
+              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black),
               title: const Text('Chụp ảnh mới'),
               onTap: () {
                 Navigator.pop(context);

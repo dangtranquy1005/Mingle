@@ -1,6 +1,7 @@
-# Task Checklist - Instagram Layout Polish
+# Task Checklist - Neo-Brutalism Redesign (Chat Screens)
 
-- [/] Add google_fonts dependency and reload packages (`pubspec.yaml`)
-- [ ] Implement Grand Hotel handwritten logo in Login, Register, and Feed screens
-- [ ] Implement Instagram-style active/inactive user CircleAvatar in bottom navigation bar (`home_screen.dart`)
-- [ ] Run `flutter analyze` to check for compilation or import issues (Please run this locally in your terminal)
+- [x] Modify `lib/screens/chat/select_user_screen.dart` (Search bar, group action list tile, list avatars)
+- [x] Modify `lib/screens/chat/create_group_screen.dart` (Search bar, header text fields, list tile checkboxes & avatars)
+- [x] Modify `lib/screens/chat/add_members_screen.dart` (Search bar, checkboxes & avatars)
+- [x] Modify `lib/screens/chat/chat_information.dart` (Creator badge, avatar shadow/border, switch colors)
+- [x] Modify `lib/screens/chat/fullscreen_video_player.dart` (Progress bar colors)

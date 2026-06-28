@@ -187,55 +187,53 @@ class _ChatScreenState extends State<ChatScreen> {
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-        ),
+        borderRadius: BorderRadius.zero,
       ),
-      builder: (context) => SafeArea(
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.image_outlined, color: Colors.black87),
-                title: const Text('Chọn ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickImage();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.video_library_outlined, color: Colors.black87),
-                title: const Text('Chọn video', style: TextStyle(fontWeight: FontWeight.bold)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickVideo();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: Colors.black87),
-                title: const Text('Chụp ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
-                onTap: () async {
-                  Navigator.pop(context);
-                  try {
-                    final XFile? image = await _imagePicker.pickImage(
-                      source: ImageSource.camera,
-                      imageQuality: 80,
-                    );
-                    if (image != null) {
-                      await _sendMedia(image.path, 'image');
-                    }
-                  } catch (e) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Lỗi: $e')),
-                    );
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Colors.black, width: 2.5)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.image_outlined, color: Colors.black),
+              title: const Text('Chọn ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
+              onTap: () {
+                Navigator.pop(context);
+                _pickImage();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.video_library_outlined, color: Colors.black),
+              title: const Text('Chọn video', style: TextStyle(fontWeight: FontWeight.bold)),
+              onTap: () {
+                Navigator.pop(context);
+                _pickVideo();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined, color: Colors.black),
+              title: const Text('Chụp ảnh', style: TextStyle(fontWeight: FontWeight.bold)),
+              onTap: () async {
+                Navigator.pop(context);
+                try {
+                  final XFile? image = await _imagePicker.pickImage(
+                    source: ImageSource.camera,
+                    imageQuality: 80,
+                  );
+                  if (image != null) {
+                    await _sendMedia(image.path, 'image');
                   }
-                },
-              ),
-            ],
-          ),
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Lỗi: $e')),
+                  );
+                }
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -259,11 +257,11 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
+        titleSpacing: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        titleSpacing: 0,
         title: GestureDetector(
           onTap: () async {
             if (currentUser == null) return;
@@ -316,9 +314,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   widget.groupChat?.groupName ?? widget.otherUser!.username,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
+                    color: Colors.black,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
                   ),
                 ),
               ),
@@ -515,16 +513,15 @@ class _ChatScreenState extends State<ChatScreen> {
                                                     vertical: 10,
                                                   ),
                                                   decoration: BoxDecoration(
-                                                    color: isMe ? const Color(0xFF3B5998) : Colors.white,
-                                                    border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
-                                                    borderRadius: BorderRadius.circular(16),
+                                                    color: isMe ? Colors.black : Colors.white,
+                                                    border: Border.all(color: Colors.black, width: 1.5),
+                                                    borderRadius: BorderRadius.zero,
                                                   ),
                                                   child: Text(
                                                     message.text,
                                                     style: TextStyle(
-                                                      color: isMe ? Colors.white : Colors.black87,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: 14.5,
+                                                      color: isMe ? Colors.white : Colors.black,
+                                                      fontWeight: FontWeight.bold,
                                                     ),
                                                   ),
                                                 ),
@@ -557,7 +554,7 @@ class _ChatScreenState extends State<ChatScreen> {
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
-                top: BorderSide(color: Color(0xFFEFEFEF), width: 0.5),
+                top: BorderSide(color: Colors.black, width: 2),
               ),
             ),
             child: Padding(
@@ -573,7 +570,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     onPressed: _isSending ? null : _showMediaOptions,
                     icon: Icon(
                       Icons.add_circle_outline,
-                      color: _isSending ? Colors.grey : const Color(0xFF3B5998),
+                      color: _isSending ? Colors.grey : Colors.black,
                       size: 28,
                     ),
                   ),
@@ -583,23 +580,23 @@ class _ChatScreenState extends State<ChatScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendMessage(),
                       maxLines: null,
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         hintText: 'Nhắn tin...',
                         filled: true,
-                        fillColor: const Color(0xFFF7F7F7),
+                        fillColor: Colors.white,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: Colors.black, width: 2),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: const BorderSide(color: Color(0xFFEFEFEF)),
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: Colors.black, width: 2),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: const BorderSide(color: Color(0xFF3B5998), width: 1.2),
+                          borderRadius: BorderRadius.zero,
+                          borderSide: BorderSide(color: Colors.black, width: 2.5),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
+                        contentPadding: EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 10,
                         ),
@@ -611,7 +608,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     onPressed: _isSending ? null : _sendMessage,
                     icon: Icon(
                       Icons.send,
-                      color: _isSending ? Colors.grey : const Color(0xFF3B5998),
+                      color: _isSending ? Colors.grey : Colors.black,
                     ),
                   ),
                 ],
@@ -628,41 +625,50 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (isImage) {
       // Hiển thị ảnh
-      return Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.65,
-        ),
-        decoration: BoxDecoration(
-          color: isMe ? const Color(0xFF3B5998) : Colors.white,
-          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.network(
-            message.mediaUrl!,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: 250,
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return Container(
-                width: double.infinity,
-                height: 250,
-                color: const Color(0xFFF7F7F7),
-                child: const Center(
-                  child: CircularProgressIndicator(color: Color(0xFF3B5998)),
-                ),
-              );
-            },
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                width: double.infinity,
-                height: 250,
-                color: const Color(0xFFF7F7F7),
-                child: const Icon(Icons.error),
-              );
-            },
+      return GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => FullscreenImageViewer(imageUrl: message.mediaUrl!),
+            ),
+          );
+        },
+        child: Container(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.65,
+          ),
+          decoration: BoxDecoration(
+            color: isMe ? Colors.black : Colors.white,
+            border: Border.all(color: Colors.black, width: 2),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.zero,
+            child: Image.network(
+              message.mediaUrl!,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: 250,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Container(
+                  width: double.infinity,
+                  height: 250,
+                  color: Colors.grey[300],
+                  child: const Center(
+                    child: CircularProgressIndicator(color: Colors.black),
+                  ),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  width: double.infinity,
+                  height: 250,
+                  color: Colors.grey[300],
+                  child: const Icon(Icons.error),
+                );
+              },
+            ),
           ),
         ),
       );
@@ -674,11 +680,10 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         decoration: BoxDecoration(
           color: Colors.black,
-          border: Border.all(color: const Color(0xFFEFEFEF), width: 1.0),
-          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.black, width: 2),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: ChatVideoPlayer(videoUrl: message.mediaUrl!),
         ),
       );
@@ -925,6 +930,44 @@ class _SharedPostMessageItemState extends State<SharedPostMessageItem> {
           ),
         );
       },
+    );
+  }
+}
+
+class FullscreenImageViewer extends StatelessWidget {
+  final String imageUrl;
+
+  const FullscreenImageViewer({super.key, required this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.close, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: Center(
+        child: InteractiveViewer(
+          panEnabled: true,
+          boundaryMargin: const EdgeInsets.all(20),
+          minScale: 0.5,
+          maxScale: 4.0,
+          child: CachedNetworkImage(
+            imageUrl: imageUrl,
+            fit: BoxFit.contain,
+            placeholder: (context, url) => const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
+            errorWidget: (context, url, error) => const Icon(Icons.error, color: Colors.white),
+          ),
+        ),
+      ),
     );
   }
 }

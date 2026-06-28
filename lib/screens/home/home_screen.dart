@@ -49,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: const BoxDecoration(
           color: Colors.white,
           border: Border(
-            top: BorderSide(color: Color(0xFFEFEFEF), width: 0.5),
+            top: BorderSide(color: Colors.black, width: 2),
           ),
         ),
         child: SafeArea(
@@ -74,13 +74,22 @@ class _HomeScreenState extends State<HomeScreen> {
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Icon(
-          isActive ? activeIcon : inactiveIcon,
-          color: isActive ? const Color(0xFFF5236E) : Colors.grey[600],
-          size: isActive ? 28 : 26,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isActive ? activeIcon : inactiveIcon,
+            color: isActive ? Colors.black : Colors.grey[500],
+            size: isActive ? 28 : 24,
+          ),
+          const SizedBox(height: 2),
+          Container(
+            height: 3,
+            width: isActive ? 16 : 0,
+            color: Colors.black,
+          ),
+        ],
       ),
     );
   }

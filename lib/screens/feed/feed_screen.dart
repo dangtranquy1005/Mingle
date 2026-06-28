@@ -54,13 +54,11 @@ class _FeedScreenState extends State<FeedScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Mingle',
+          'Instagray',
           style: TextStyle(
-            fontSize: 26,
-            fontStyle: FontStyle.italic,
-            fontWeight: FontWeight.w600,
-            fontFamily: 'Georgia',
-            letterSpacing: -1,
+            fontFamily: 'serif',
+            fontWeight: FontWeight.bold,
+            fontSize: 24,
           ),
         ),
         actions: [
@@ -98,9 +96,7 @@ class _FeedScreenState extends State<FeedScreen> {
               ),
             ),
 
-            SliverToBoxAdapter(
-              child: Divider(height: 1, color: Colors.grey[200], thickness: 0.5),
-            ),
+            const SliverToBoxAdapter(child: Divider(height: 1)),
 
             StreamBuilder<List<PostModel>>(
               stream: PostService().getFeedPosts(followingAndMe, _postLimit),
@@ -151,7 +147,7 @@ class _FeedScreenState extends State<FeedScreen> {
             Icon(Icons.photo_outlined, size: 64, color: Colors.grey[300]),
             const SizedBox(height: 16),
             Text(
-              'Chào mừng đến với Mingle',
+              'Chào mừng đến với Instagray',
               style: TextStyle(color: Colors.grey[800], fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),

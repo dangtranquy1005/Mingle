@@ -92,84 +92,113 @@ class _StoryViewScreenState extends State<StoryViewScreen>
             ),
 
             SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Row(
-                  children: List.generate(
-                    widget.stories.length,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Progress Bars
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    child: Row(
+                      children: List.generate(
+                        widget.stories.length,
                         (index) => Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(2),
-                          child: index == _currentIndex
-                              ? AnimatedBuilder(
-                            animation: _progressController,
-                            builder: (_, __) => LinearProgressIndicator(
-                              value: _progressController.value,
-                              backgroundColor: Colors.white.withOpacity(0.4),
-                              valueColor: const AlwaysStoppedAnimation(
-                                Colors.white,
-                              ),
-                              minHeight: 3,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(2),
+                              child: index == _currentIndex
+                                  ? AnimatedBuilder(
+                                      animation: _progressController,
+                                      builder: (_, __) => LinearProgressIndicator(
+                                        value: _progressController.value,
+                                        backgroundColor: Colors.white.withOpacity(0.4),
+                                        valueColor: const AlwaysStoppedAnimation(
+                                          Colors.white,
+                                        ),
+                                        minHeight: 2,
+                                      ),
+                                    )
+                                  : LinearProgressIndicator(
+                                      value: index < _currentIndex ? 1.0 : 0.0,
+                                      backgroundColor: Colors.white.withOpacity(0.4),
+                                      valueColor: const AlwaysStoppedAnimation(
+                                        Colors.white,
+                                      ),
+                                      minHeight: 2,
+                                    ),
                             ),
-                          )
-                              : LinearProgressIndicator(
-                            value: index < _currentIndex ? 1.0 : 0.0,
-                            backgroundColor: Colors.white.withOpacity(0.4),
-                            valueColor: const AlwaysStoppedAnimation(
-                              Colors.white,
-                            ),
-                            minHeight: 3,
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ),
-
-            // ========== HEADER: Avatar + tên + thời gian ==========
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 24, left: 12, right: 12),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundImage: story.userPhotoUrl.isNotEmpty
-                          ? CachedNetworkImageProvider(story.userPhotoUrl)
-                          : null,
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  
+                  // ========== HEADER: Avatar + tên + thời gian + Dấu X thoát ==========
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    child: Row(
                       children: [
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundImage: story.userPhotoUrl.isNotEmpty
+                              ? CachedNetworkImageProvider(story.userPhotoUrl)
+                              : null,
+                          child: story.userPhotoUrl.isEmpty
+                              ? const Icon(Icons.person, color: Colors.white)
+                              : null,
+                        ),
+                        const SizedBox(width: 10),
                         Text(
                           story.username,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black54,
+                                offset: Offset(1, 1),
+                                blurRadius: 2,
+                              ),
+                            ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           timeago.format(story.timestamp.toDate(), locale: 'vi'),
                           style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 12,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black54,
+                                offset: Offset(1, 1),
+                                blurRadius: 2,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        // Nút đóng (X) thoát tin
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 24,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black54,
+                                offset: Offset(1, 1),
+                                blurRadius: 2,
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    const Spacer(),
-                    // Nút đóng
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close, color: Colors.white),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
