@@ -7,6 +7,8 @@ import '../../models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../../services/notification_service.dart';
 import '../../services/user_service.dart';
+import '../../services/post_service.dart';
+import '../../widgets/post_card.dart';
 import '../profile/profile_screen.dart';
 
 class ActivityScreen extends StatefulWidget {
@@ -116,10 +118,58 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   style: const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 trailing: _buildTrailing(notif, user),
-                onTap: () {
+                onTap: () async {
                   // Đánh dấu đã đọc
                   if (!notif.isRead) {
                     NotificationService().markAsRead(user.uid, notif.id);
+                  }
+
+                  if (notif.postId != null && notif.postId!.isNotEmpty) {
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (context) => const Center(
+                        child: CircularProgressIndicator(color: Colors.black),
+                      ),
+                    );
+
+                    try {
+                      final post = await PostService().getPostById(notif.postId!);
+                      if (context.mounted) {
+                        Navigator.pop(context); // Dismiss loading dialog
+                        if (post != null) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => Scaffold(
+                                appBar: AppBar(title: const Text('Bài viết')),
+                                body: SingleChildScrollView(child: PostCard(post: post)),
+                              ),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Bài viết không tồn tại hoặc đã bị xóa'),
+                            ),
+                          );
+                        }
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        Navigator.pop(context); // Dismiss loading dialog
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Có lỗi xảy ra: $e')),
+                        );
+                      }
+                    }
+                  } else if (notif.type == 'follow') {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProfileScreen(userId: notif.fromUserId),
+                      ),
+                    );
                   }
                 },
               );
