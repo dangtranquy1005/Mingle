@@ -79,6 +79,7 @@ class _FeedScreenState extends State<FeedScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        shape: const Border(),
         title: const Text(
           'Mingle',
           style: TextStyle(
@@ -148,7 +149,6 @@ class _FeedScreenState extends State<FeedScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(child: Divider(height: 1)),
 
             StreamBuilder<List<PostModel>>(
               stream: _getFeedPostsStream(followingAndMe, _postLimit),

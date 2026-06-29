@@ -60,6 +60,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        shape: const Border(),
         title: Text(
           currentUser?.username ?? 'Tin nhắn',
           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -379,7 +380,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 },
               ),
             ),
-            const Divider(height: 16, thickness: 2, color: Colors.black),
+            const SizedBox(height: 12),
           ],
         );
       },

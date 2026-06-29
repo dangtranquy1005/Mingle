@@ -304,7 +304,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                     },
                     icon: Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: Colors.black,
+                      color: isLiked ? Colors.red : Colors.black,
                     ),
                   ),
                   IconButton(

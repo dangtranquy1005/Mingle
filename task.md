@@ -26,6 +26,7 @@
 - [x] Change app name in login and registration screens
 - [x] Change notification channel ID and name inside `NotificationService`
 - [x] Change android:label to "Mingle" in `AndroidManifest.xml`
+- [x] Change Android application package namespace to `com.example.mingle` in `build.gradle` and update MainActivity.kt folder path
 
 # Task Checklist - Video Preview Fix in Notifications
 
@@ -47,3 +48,17 @@
 # Task Checklist - Post Card Default Avatar Theme Conflict Fix
 
 - [x] Configure explicit `backgroundColor: Colors.grey[200]` for `CircleAvatar` in `PostCard` header to resolve theme conflict
+
+# Task Checklist - Feed Screen Layout Polish
+
+- [x] Remove bottom border line under the Mingle App Bar title in `FeedScreen`
+- [x] Remove the divider line between the stories bar and post cards in `FeedScreen`
+
+# Task Checklist - Active Heart Icon Color Customization
+
+- [x] Configure heart icon button in `PostCard` to dynamically render `Colors.red` when liked
+
+# Task Checklist - Chat List Screen Layout Polish
+
+- [x] Remove bottom border line under the App Bar title in `ChatListScreen`
+- [x] Remove the divider line beneath the suggested users section in `ChatListScreen`

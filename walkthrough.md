@@ -137,9 +137,11 @@ We transformed the remaining chat-related screens to conform to the design token
 
 ---
 
-## 16. App Rebranding to "Mingle" (`main.dart`, `feed_screen.dart`, `login_screen.dart`, `register_screen.dart`, `notification_service.dart`, `AndroidManifest.xml`)
+## 16. App Rebranding to "Mingle" (`main.dart`, `feed_screen.dart`, `login_screen.dart`, `register_screen.dart`, `notification_service.dart`, `AndroidManifest.xml`, `build.gradle`, `MainActivity.kt`)
 - **UI & App Titles**: Replaced all visible "Instagay" and "Instagray" brand title strings with the new name **Mingle** across the main app initialization (`main.dart`), homepage header (`feed_screen.dart`), login header (`login_screen.dart`), and registration header (`register_screen.dart`).
-- **Android Manifest**: Changed the launcher label `android:label` to **Mingle** so that the installed app icon displays as "Mingle" on device home screens.
+- **Android Manifest & Config**: Changed the launcher label `android:label` to **Mingle** so that the installed app icon displays as "Mingle" on device home screens.
+- **Android Gradle Rebranding**: Changed `namespace` and `applicationId` inside `android/app/build.gradle` from `com.example.instagay` to `com.example.mingle`.
+- **Android Kotlin Package Structure**: Re-structured and created `MainActivity.kt` under the new `com.example.mingle` package folder layout, resolving all compilation namespace conflicts.
 - **Push Notification Channel**: Updated android platform notification channel settings to use `mingle_channel_id` and name it "Mingle Notifications".
 
 ---
@@ -173,3 +175,20 @@ We transformed the remaining chat-related screens to conform to the design token
 - **Issue**: For users who had not set a profile picture, their post card header avatar was appearing as a solid black circle.
 - **Cause**: The application's Material theme primary color is black. Consequently, `CircleAvatar` fell back to a default black background, rendering the black icon (`Icons.person`) invisible (black-on-black conflict).
 - **Resolution**: Explicitly configured `backgroundColor: Colors.grey[200]` for `CircleAvatar` in the `PostCard` header, resolving the theme conflict and clearly rendering the default user profile icon.
+
+---
+
+## 21. Feed Screen Layout Polish (`feed_screen.dart`)
+- **AppBar Bottom Border Removal**: Overrode the global theme's bottom border inside the main Feed Screen `AppBar` using `shape: const Border()`, removing the dark divider line directly below the app title "Mingle".
+- **Story Bar Divider Removal**: Deleted the `Divider` sliver positioned between the horizontal story bar and the feed posts, creating a cleaner, more continuous, and distraction-free timeline.
+
+---
+
+## 22. Active Heart Icon Color Customization (`post_card.dart`)
+- **Visual Enhancement**: Changed the like button heart icon (`Icons.favorite`) color behavior so that it dynamically renders as a vibrant red (`Colors.red`) when the post is liked by the current user, rather than remaining flat black. Unliked state remains default black border (`Icons.favorite_border`).
+
+---
+
+## 23. Chat List Screen Layout Polish (`chat_list_screen.dart`)
+- **AppBar Bottom Border Removal**: Added `shape: const Border()` override inside the `ChatListScreen`'s `AppBar` to remove the horizontal black line below the user's username header at the top.
+- **Divider Line Removal**: Replaced the prominent black `Divider(thickness: 2)` separator beneath the "Gợi ý cho bạn" (Suggested Users) list with a clean `SizedBox(height: 12)` spacing widget, giving the chat listing layout a lighter and less segmented design.
