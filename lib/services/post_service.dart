@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:uuid/uuid.dart';
 import '../models/post_model.dart';
 import '../models/comment_model.dart';
@@ -67,16 +68,20 @@ class PostService {
     if (followingAndMe.isEmpty) {
       return Stream.value([]);
     }
-    // Firebase whereIn limit is 10
-    final queryList = followingAndMe.take(10).toList();
     
+    // Lấy 200 bài viết mới nhất toàn hệ thống và lọc theo danh sách theo dõi ở client-side để tránh giới hạn 10 người của Firebase 'whereIn'
     return _db
         .collection('posts')
-        .where('ownerId', whereIn: queryList)
         .orderBy('timestamp', descending: true)
-        .limit(limit)
+        .limit(200)
         .snapshots()
-        .map((snap) => snap.docs.map(PostModel.fromDoc).toList());
+        .map((snap) {
+          final allPosts = snap.docs.map(PostModel.fromDoc).toList();
+          return allPosts
+              .where((post) => followingAndMe.contains(post.ownerId))
+              .take(limit)
+              .toList();
+        });
   }
 
   Stream<List<PostModel>> getUserPosts(String userId) {
@@ -186,7 +191,38 @@ class PostService {
   }
 
   Future<void> deletePost(String postId) async {
-    await _db.collection('posts').doc(postId).delete();
+    try {
+      // 1. Lấy thông tin bài viết để lấy danh sách URL media
+      final doc = await _db.collection('posts').doc(postId).get();
+      if (!doc.exists) return;
+      final post = PostModel.fromDoc(doc);
+
+      // 2. Xóa các file media đã upload trên Firebase Storage
+      for (String url in post.mediaUrls) {
+        try {
+          if (url.isNotEmpty) {
+            await FirebaseStorage.instance.refFromURL(url).delete();
+          }
+        } catch (e) {
+          // Bỏ qua nếu file không tồn tại hoặc lỗi đường dẫn
+          print('Lỗi khi xóa file Storage: $e');
+        }
+      }
+
+      // 3. Xóa đệ quy các tài liệu bình luận trong subcollection 'comments'
+      final commentsRef = _db.collection('posts').doc(postId).collection('comments');
+      final commentsSnap = await commentsRef.get();
+      final batch = _db.batch();
+      for (var commentDoc in commentsSnap.docs) {
+        batch.delete(commentDoc.reference);
+      }
+      await batch.commit();
+
+      // 4. Xóa bài viết chính trên Firestore
+      await _db.collection('posts').doc(postId).delete();
+    } catch (e) {
+      print('Lỗi khi xóa bài viết: $e');
+    }
   }
 
   Future<PostModel?> getPostById(String postId) async {

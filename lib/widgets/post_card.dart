@@ -169,6 +169,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
     return VisibilityDetector(
       key: Key(widget.post.postId),
       onVisibilityChanged: (info) {
+        if (!mounted) return;
         if (!widget.post.isVideo || _videoController == null) return;
         if (info.visibleFraction > 0.6) {
           _videoController!.play();

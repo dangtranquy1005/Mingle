@@ -59,18 +59,54 @@ class ProfileScreen extends StatelessWidget {
                       pinned: true,
                       actions: [
                         if (isMyProfile)
-                          IconButton(
-                            icon: const Icon(Icons.logout),
-                            onPressed: () async {
-                              // Đăng xuất
-                              await AuthService().logout();
-                              if (context.mounted) {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(builder: (_) => const MyApp()),
-                                  (route) => false,
-                                );
+                          PopupMenuButton<String>(
+                            icon: const Icon(Icons.more_vert, color: Colors.white),
+                            color: Colors.white,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.zero,
+                              side: BorderSide(color: AppColors.darkSlate, width: 2),
+                            ),
+                            onSelected: (value) async {
+                              if (value == 'change_password') {
+                                _showChangePasswordDialog(context);
+                              } else if (value == 'logout') {
+                                await AuthService().logout();
+                                if (context.mounted) {
+                                  Navigator.of(context).pushAndRemoveUntil(
+                                    MaterialPageRoute(builder: (_) => const MyApp()),
+                                    (route) => false,
+                                  );
+                                }
                               }
                             },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                value: 'change_password',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.lock_outline, color: AppColors.darkSlate),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Đổi mật khẩu',
+                                      style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.darkSlate),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const PopupMenuItem(
+                                value: 'logout',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.logout, color: AppColors.darkSlate),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Đăng xuất',
+                                      style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.darkSlate),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                       ],
                     ),
@@ -278,30 +314,38 @@ class ProfileScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _statColumn('Bài đăng', '$postCount', AppColors.turquoise),
-                    GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => FollowListScreen(
-                            title: 'Người theo dõi',
-                            userIds: user.followers,
-                          ),
-                        ),
-                      ),
-                      child: _statColumn('Followers', '${user.followers.length}', AppColors.yellow),
+                    Expanded(
+                      child: _statColumn('Bài đăng', '$postCount', AppColors.turquoise),
                     ),
-                    GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => FollowListScreen(
-                            title: 'Đang theo dõi',
-                            userIds: user.following,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => FollowListScreen(
+                              title: 'Người theo dõi',
+                              userIds: user.followers,
+                            ),
                           ),
                         ),
+                        child: _statColumn('Followers', '${user.followers.length}', AppColors.yellow),
                       ),
-                      child: _statColumn('Following', '${user.following.length}', AppColors.coral.withOpacity(0.3)),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => FollowListScreen(
+                              title: 'Đang theo dõi',
+                              userIds: user.following,
+                            ),
+                          ),
+                        ),
+                        child: _statColumn('Following', '${user.following.length}', AppColors.coral.withOpacity(0.3)),
+                      ),
                     ),
                   ],
                 ),
@@ -448,7 +492,8 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _statColumn(String label, String count, Color bgColor) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
       decoration: BoxDecoration(
         color: bgColor,
         border: Border.all(color: AppColors.darkSlate, width: 2),
@@ -461,17 +506,200 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             count,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppColors.darkSlate),
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: AppColors.darkSlate),
           ),
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.darkSlate),
           ),
         ],
       ),
+    );
+  }
+
+  void _showChangePasswordDialog(BuildContext context) {
+    final oldPasswordController = TextEditingController();
+    final newPasswordController = TextEditingController();
+    final confirmPasswordController = TextEditingController();
+    bool isLoading = false;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.zero,
+              ),
+              backgroundColor: Colors.white,
+              title: const Text(
+                'ĐỔI MẬT KHẨU',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppColors.darkSlate),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: oldPasswordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      hintText: 'Mật khẩu cũ',
+                      filled: true,
+                      fillColor: AppColors.lightGray,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: newPasswordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      hintText: 'Mật khẩu mới',
+                      filled: true,
+                      fillColor: AppColors.lightGray,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: confirmPasswordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      hintText: 'Xác nhận mật khẩu mới',
+                      filled: true,
+                      fillColor: AppColors.lightGray,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.zero,
+                        borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(
+                    'HỦY',
+                    style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.coral,
+                    foregroundColor: Colors.white,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.zero,
+                      side: BorderSide(color: AppColors.darkSlate, width: 1.5),
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed: isLoading
+                      ? null
+                      : () async {
+                          final oldPass = oldPasswordController.text.trim();
+                          final newPass = newPasswordController.text.trim();
+                          final confirmPass = confirmPasswordController.text.trim();
+
+                          if (oldPass.isEmpty || newPass.isEmpty || confirmPass.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Vui lòng điền đầy đủ thông tin')),
+                            );
+                            return;
+                          }
+
+                          if (newPass.length < 6) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Mật khẩu tối thiểu phải từ 6 ký tự')),
+                            );
+                            return;
+                          }
+
+                          if (newPass != confirmPass) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Mật khẩu xác nhận không khớp')),
+                            );
+                            return;
+                          }
+
+                          setDialogState(() => isLoading = true);
+
+                          final result = await AuthService().changePassword(
+                            oldPassword: oldPass,
+                            newPassword: newPass,
+                          );
+
+                          setDialogState(() => isLoading = false);
+
+                          if (context.mounted) {
+                            if (result == 'success') {
+                              Navigator.pop(context); // Close dialog
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Đổi mật khẩu thành công!'),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(result), backgroundColor: Colors.red),
+                              );
+                            }
+                          }
+                        },
+                  child: isLoading
+                      ? const SizedBox(
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Text(
+                          'ĐỔI MẬT KHẨU',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }

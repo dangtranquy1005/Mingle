@@ -89,6 +89,36 @@ class AuthService {
     await _auth.signOut();
   }
 
+  Future<String> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null || user.email == null) {
+        return 'Người dùng chưa đăng nhập';
+      }
+
+      // Xác thực lại tài khoản bằng mật khẩu cũ
+      final AuthCredential credential = EmailAuthProvider.credential(
+        email: user.email!,
+        password: oldPassword,
+      );
+      await user.reauthenticateWithCredential(credential);
+
+      // Đổi sang mật khẩu mới
+      await user.updatePassword(newPassword);
+      return 'success';
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'wrong-password') {
+        return 'Mật khẩu cũ không chính xác';
+      }
+      return e.message ?? 'Đổi mật khẩu thất bại';
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
 
   Future<UserModel?> getUserData(String uid) async {
     try {

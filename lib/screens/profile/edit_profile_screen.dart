@@ -150,14 +150,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
 
             const SizedBox(height: 12),
-            const Text(
-              'Đổi ảnh đại diện',
-              style: TextStyle(
-                color: Colors.black,
-                fontWeight: FontWeight.w900,
-                decoration: TextDecoration.underline,
-              ),
-            ),
+
 
             const SizedBox(height: 32),
 

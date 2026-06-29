@@ -99,7 +99,7 @@ class _FeedScreenState extends State<FeedScreen> {
                 alignment: Alignment.center,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.favorite_border),
+                    icon: const Icon(Icons.notifications_outlined),
                     onPressed: () {
                       Navigator.push(
                         context,

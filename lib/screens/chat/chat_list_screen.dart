@@ -248,13 +248,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
     return SingleChildScrollView(
       child: Column(
         children: [
-          const SizedBox(height: 40),
+          _buildSuggestedUsersSection(currentUser, {}),
+          const SizedBox(height: 60),
           Icon(Icons.chat_bubble_outline, size: 64, color: Colors.grey[300]),
           const SizedBox(height: 16),
-          const Text('Chưa có tin nhắn nào'),
-          const SizedBox(height: 8),
+          const Text(
+            'Chưa có tin nhắn nào',
+            style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500),
+          ),
           const SizedBox(height: 40),
-          _buildSuggestedUsersSection(currentUser, {}),
         ],
       ),
     );

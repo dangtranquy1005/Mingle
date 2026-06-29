@@ -20,7 +20,9 @@ class StoryBar extends StatelessWidget {
 
     // Filter stories belonging to the current user and other users
     final myStories = stories.where((s) => s.ownerId == currentUser.uid).toList();
-    final otherStories = stories.where((s) => s.ownerId != currentUser.uid).toList();
+    final otherStories = stories
+        .where((s) => s.ownerId != currentUser.uid && currentUser.following.contains(s.ownerId))
+        .toList();
 
     // Sort own stories ascending by time
     myStories.sort((a, b) => a.timestamp.compareTo(b.timestamp));
