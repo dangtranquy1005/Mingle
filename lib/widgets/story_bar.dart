@@ -6,6 +6,7 @@ import '../providers/user_provider.dart';
 import '../services/story_service.dart';
 import '../screens/feed/story_view_screen.dart';
 import '../screens/upload/upload_screen.dart';
+import '../constants/colors.dart';
 
 class StoryBar extends StatelessWidget {
   final List<StoryModel> stories;
@@ -101,25 +102,37 @@ class StoryBar extends StatelessWidget {
                         Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: hasMyStories
-                                  ? (isMyStoriesViewed ? Colors.grey[300]! : Colors.black)
-                                  : Colors.grey[300]!,
-                              width: hasMyStories
-                                  ? (isMyStoriesViewed ? 1.5 : 3.0)
-                                  : 1.5,
-                            ),
+                            gradient: hasMyStories && !isMyStoriesViewed
+                                ? const SweepGradient(
+                                    colors: [
+                                      AppColors.coral,
+                                      AppColors.yellow,
+                                      AppColors.turquoise,
+                                      AppColors.coral,
+                                    ],
+                                  )
+                                : null,
+                            border: !hasMyStories || isMyStoriesViewed
+                                ? Border.all(color: Colors.grey[300]!, width: 1.5)
+                                : null,
                           ),
                           padding: const EdgeInsets.all(3),
-                          child: CircleAvatar(
-                            radius: 28,
-                            backgroundColor: Colors.grey[200],
-                            backgroundImage: currentUser.photoUrl.isNotEmpty
-                                ? CachedNetworkImageProvider(currentUser.photoUrl)
-                                : null,
-                            child: currentUser.photoUrl.isEmpty
-                                ? const Icon(Icons.person, color: Colors.black)
-                                : null,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                            ),
+                            padding: EdgeInsets.all(hasMyStories && !isMyStoriesViewed ? 2 : 0),
+                            child: CircleAvatar(
+                              radius: 28,
+                              backgroundColor: Colors.grey[200],
+                              backgroundImage: currentUser.photoUrl.isNotEmpty
+                                  ? CachedNetworkImageProvider(currentUser.photoUrl)
+                                  : null,
+                              child: currentUser.photoUrl.isEmpty
+                                  ? const Icon(Icons.person, color: AppColors.darkSlate)
+                                  : null,
+                            ),
                           ),
                         ),
                         if (!hasMyStories)
@@ -129,13 +142,13 @@ class StoryBar extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.all(2),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.yellow,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.black, width: 1.5),
+                                border: Border.all(color: AppColors.darkSlate, width: 1.5),
                               ),
                               child: const Icon(
                                 Icons.add,
-                                color: Colors.black,
+                                color: AppColors.darkSlate,
                                 size: 14,
                               ),
                             ),
@@ -184,21 +197,37 @@ class StoryBar extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isViewed ? Colors.grey[300]! : Colors.black,
-                        width: isViewed ? 1.5 : 3.0,
-                      ),
+                      gradient: !isViewed
+                          ? const SweepGradient(
+                              colors: [
+                                AppColors.coral,
+                                AppColors.yellow,
+                                AppColors.turquoise,
+                                AppColors.coral,
+                              ],
+                            )
+                          : null,
+                      border: isViewed
+                          ? Border.all(color: Colors.grey[300]!, width: 1.5)
+                          : null,
                     ),
                     padding: const EdgeInsets.all(3),
-                    child: CircleAvatar(
-                      radius: 28,
-                      backgroundColor: Colors.grey[200],
-                      backgroundImage: group.userPhotoUrl.isNotEmpty
-                          ? CachedNetworkImageProvider(group.userPhotoUrl)
-                          : null,
-                      child: group.userPhotoUrl.isEmpty
-                          ? const Icon(Icons.person, color: Colors.black)
-                          : null,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                      ),
+                      padding: EdgeInsets.all(!isViewed ? 2 : 0),
+                      child: CircleAvatar(
+                        radius: 28,
+                        backgroundColor: Colors.grey[200],
+                        backgroundImage: group.userPhotoUrl.isNotEmpty
+                            ? CachedNetworkImageProvider(group.userPhotoUrl)
+                            : null,
+                        child: group.userPhotoUrl.isEmpty
+                            ? const Icon(Icons.person, color: AppColors.darkSlate)
+                            : null,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),

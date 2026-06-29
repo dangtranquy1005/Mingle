@@ -10,6 +10,7 @@ import '../models/comment_model.dart';
 import '../providers/user_provider.dart';
 import '../services/post_service.dart';
 import '../services/user_service.dart';
+import '../constants/colors.dart';
 import '../screens/feed/comment_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import 'share_bottom_sheet.dart';
@@ -111,15 +112,15 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
               hintText: 'Nhập nội dung mô tả mới...',
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: Colors.black, width: 2),
+                borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: Colors.black, width: 2),
+                borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: Colors.black, width: 2.5),
+                borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
               ),
             ),
           ),
@@ -133,7 +134,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
+                backgroundColor: AppColors.darkSlate,
                 foregroundColor: Colors.white,
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.zero,
@@ -179,10 +180,10 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: Colors.black, width: 2.5),
+          border: Border.all(color: AppColors.darkSlate, width: 2.5),
           boxShadow: const [
             BoxShadow(
-              color: Colors.black,
+              color: AppColors.darkSlate,
               offset: Offset(4, 4),
               blurRadius: 0,
             ),
@@ -195,7 +196,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
             Container(
               decoration: const BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Colors.black, width: 2),
+                  bottom: BorderSide(color: AppColors.darkSlate, width: 2),
                 ),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -208,7 +209,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.black, width: 1.5),
+                        border: Border.all(color: AppColors.darkSlate, width: 1.5),
                       ),
                       child: CircleAvatar(
                         radius: 18,
@@ -217,7 +218,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                             ? CachedNetworkImageProvider(widget.post.userPhotoUrl)
                             : null,
                         child: widget.post.userPhotoUrl.isEmpty
-                            ? const Icon(Icons.person, color: Colors.black) : null,
+                            ? const Icon(Icons.person, color: AppColors.darkSlate) : null,
                       ),
                     ),
                   ),
@@ -229,7 +230,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                       )),
                       child: Text(
                         widget.post.username,
-                        style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black),
+                        style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.darkSlate),
                       ),
                     ),
                   ),
@@ -257,7 +258,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
               child: Container(
                 decoration: const BoxDecoration(
                   border: Border(
-                    bottom: BorderSide(color: Colors.black, width: 2),
+                    bottom: BorderSide(color: AppColors.darkSlate, width: 2),
                   ),
                 ),
                 child: Stack(
@@ -304,18 +305,18 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                     },
                     icon: Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: isLiked ? Colors.red : Colors.black,
+                      color: isLiked ? AppColors.coral : AppColors.darkSlate,
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.push(context, MaterialPageRoute(
                       builder: (_) => CommentScreen(post: widget.post),
                     )),
-                    icon: const Icon(Icons.chat_bubble_outline, color: Colors.black),
+                    icon: const Icon(Icons.chat_bubble_outline, color: AppColors.darkSlate),
                   ),
                   IconButton(
                     onPressed: () => _showShareBottomSheet(context, currentUser?.uid),
-                    icon: const Icon(Icons.ios_share, color: Colors.black),
+                    icon: const Icon(Icons.ios_share, color: AppColors.darkSlate),
                   ),
                   const Spacer(),
 
@@ -325,11 +326,11 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.grey[100],
-                        border: Border.all(color: Colors.black, width: 1.5),
+                        border: Border.all(color: AppColors.darkSlate, width: 1.5),
                       ),
                       child: Text(
                         '${_currentImageIndex + 1}/${widget.post.mediaUrls.length}',
-                        style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: AppColors.darkSlate, fontSize: 11, fontWeight: FontWeight.bold),
                       ),
                     ),
 
@@ -350,14 +351,14 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                     },
                     icon: Icon(
                       isSaved ? Icons.bookmark : Icons.bookmark_border,
-                      color: Colors.black,
+                      color: AppColors.darkSlate,
                     ),
                   ),
                 ],
               ),
             ),
 
-            const Divider(color: Colors.black, thickness: 1.5, height: 1.5),
+            const Divider(color: AppColors.darkSlate, thickness: 1.5, height: 1.5),
 
             // ========== CONTENT AREA (padded) ==========
             Padding(
@@ -368,7 +369,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                   // ========== LƯỢT LIKE ==========
                   Text(
                     '${widget.post.likeCount} lượt thích',
-                    style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black, fontSize: 14),
+                    style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.darkSlate, fontSize: 14),
                   ),
                   const SizedBox(height: 6),
 
@@ -376,7 +377,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                   if (widget.post.description.isNotEmpty)
                     RichText(
                       text: TextSpan(
-                        style: const TextStyle(color: Colors.black, fontSize: 13.5),
+                        style: const TextStyle(color: AppColors.darkSlate, fontSize: 13.5),
                         children: [
                           TextSpan(
                             text: '${widget.post.username} ',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../../constants/colors.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -69,7 +70,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.lightGray,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -122,7 +123,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                      color: Colors.black,
+                      color: AppColors.darkSlate,
                     ),
                     onPressed: () {
                       setState(() => _obscurePassword = !_obscurePassword);
@@ -138,11 +139,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: _isLoading ? Colors.grey[300] : Colors.white,
-                    border: Border.all(color: Colors.black, width: 2.5),
+                    color: _isLoading ? Colors.grey[300] : AppColors.coral,
+                    border: Border.all(color: AppColors.darkSlate, width: 2.5),
                     boxShadow: const [
                       BoxShadow(
-                        color: Colors.black,
+                        color: AppColors.darkSlate,
                         offset: Offset(4, 4),
                         blurRadius: 0,
                       ),
@@ -155,13 +156,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.black,
+                            color: Colors.white,
                           ),
                         )
                       : const Text(
                           'ĐĂNG KÝ',
                           style: TextStyle(
-                            color: Colors.black,
+                            color: Colors.white,
                             fontWeight: FontWeight.w900,
                             fontSize: 15,
                             letterSpacing: 1.0,
@@ -184,7 +185,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: const Text(
                       'Đăng nhập',
                       style: TextStyle(
-                        color: Colors.black,
+                        color: AppColors.turquoise,
                         fontWeight: FontWeight.w900,
                         decoration: TextDecoration.underline,
                       ),
@@ -207,15 +208,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: const OutlineInputBorder(
         borderRadius: BorderRadius.zero,
-        borderSide: BorderSide(color: Colors.black, width: 2.5),
+        borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
       ),
       enabledBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.zero,
-        borderSide: BorderSide(color: Colors.black, width: 2.5),
+        borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
       ),
       focusedBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.zero,
-        borderSide: BorderSide(color: Colors.black, width: 3),
+        borderSide: BorderSide(color: AppColors.darkSlate, width: 3),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 import 'firebase_options.dart';
+import 'constants/colors.dart';
 import 'providers/user_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
@@ -48,38 +49,41 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorScheme: const ColorScheme.light(
-            primary: Colors.black,
+            primary: AppColors.coral,
             onPrimary: Colors.white,
-            secondary: Colors.black,
-            onSecondary: Colors.white,
+            secondary: AppColors.turquoise,
+            onSecondary: AppColors.darkSlate,
+            tertiary: AppColors.yellow,
             surface: Colors.white,
-            onSurface: Colors.black,
+            onSurface: AppColors.darkSlate,
+            outline: AppColors.darkSlate,
+            shadow: AppColors.darkSlate,
           ),
           useMaterial3: true,
           fontFamily: 'sans-serif',
           appBarTheme: const AppBarTheme(
             backgroundColor: Colors.white,
-            foregroundColor: Colors.black,
+            foregroundColor: AppColors.darkSlate,
             elevation: 0,
             centerTitle: false,
             titleTextStyle: TextStyle(
-              color: Colors.black,
+              color: AppColors.darkSlate,
               fontSize: 20,
               fontWeight: FontWeight.w900, // Extra bold for Neo-Brutalism
             ),
             shape: Border(
-              bottom: BorderSide(color: Colors.black, width: 2),
+              bottom: BorderSide(color: AppColors.darkSlate, width: 2),
             ),
           ),
-          scaffoldBackgroundColor: Colors.white,
+          scaffoldBackgroundColor: AppColors.lightGray,
           dividerTheme: const DividerThemeData(
-            color: Colors.black,
+            color: AppColors.darkSlate,
             thickness: 2,
             space: 2,
           ),
           tabBarTheme: TabBarTheme(
-            indicatorColor: Colors.black,
-            labelColor: Colors.black,
+            indicatorColor: AppColors.coral,
+            labelColor: AppColors.darkSlate,
             unselectedLabelColor: Colors.grey[600],
             indicatorSize: TabBarIndicatorSize.tab,
             labelStyle: const TextStyle(fontWeight: FontWeight.bold),

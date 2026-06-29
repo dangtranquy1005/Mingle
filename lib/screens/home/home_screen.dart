@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/user_provider.dart';
 import '../../services/chat_service.dart';
 import '../../models/message_model.dart';
+import '../../constants/colors.dart';
 import '../feed/feed_screen.dart';
 import '../search/search_screen.dart';
 import '../upload/upload_screen.dart';
@@ -50,7 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: const BoxDecoration(
           color: Colors.white,
           border: Border(
-            top: BorderSide(color: Colors.black, width: 2),
+            top: BorderSide(color: AppColors.darkSlate, width: 2),
           ),
         ),
         child: SafeArea(
@@ -97,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Icon(
                 isActive ? activeIcon : inactiveIcon,
-                color: isActive ? Colors.black : Colors.grey[500],
+                color: isActive ? AppColors.coral : AppColors.darkSlate.withOpacity(0.5),
                 size: isActive ? 28 : 24,
               ),
               if (hasBadge)
@@ -108,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: Colors.red,
+                      color: AppColors.coral,
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 1),
                     ),
@@ -120,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             height: 3,
             width: isActive ? 16 : 0,
-            color: Colors.black,
+            color: AppColors.coral,
           ),
         ],
       ),

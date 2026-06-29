@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../services/auth_service.dart';
 import '../../providers/user_provider.dart';
+import '../../constants/colors.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -57,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.lightGray,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -89,15 +90,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: Colors.black, width: 2.5),
+                    borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: Colors.black, width: 2.5),
+                    borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: Colors.black, width: 3),
+                    borderSide: BorderSide(color: AppColors.darkSlate, width: 3),
                   ),
                 ),
               ),
@@ -115,20 +116,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: Colors.black, width: 2.5),
+                    borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
                   ),
                   enabledBorder: const OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: Colors.black, width: 2.5),
+                    borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
                   ),
                   focusedBorder: const OutlineInputBorder(
                     borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(color: Colors.black, width: 3),
+                    borderSide: BorderSide(color: AppColors.darkSlate, width: 3),
                   ),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                      color: Colors.black,
+                      color: AppColors.darkSlate,
                     ),
                     onPressed: () {
                       setState(() => _obscurePassword = !_obscurePassword);
@@ -145,11 +146,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: _isLoading ? Colors.grey[300] : Colors.white,
-                    border: Border.all(color: Colors.black, width: 2.5),
+                    color: _isLoading ? Colors.grey[300] : AppColors.turquoise,
+                    border: Border.all(color: AppColors.darkSlate, width: 2.5),
                     boxShadow: const [
                       BoxShadow(
-                        color: Colors.black,
+                        color: AppColors.darkSlate,
                         offset: Offset(4, 4),
                         blurRadius: 0,
                       ),
@@ -162,13 +163,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.black,
+                            color: Colors.white,
                           ),
                         )
                       : const Text(
                           'ĐĂNG NHẬP',
                           style: TextStyle(
-                            color: Colors.black,
+                            color: Colors.white,
                             fontWeight: FontWeight.w900,
                             fontSize: 15,
                             letterSpacing: 1.0,
@@ -178,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
 
               const SizedBox(height: 28),
-              const Divider(color: Colors.black, thickness: 2),
+              const Divider(color: AppColors.darkSlate, thickness: 2),
               const SizedBox(height: 28),
 
               Row(
@@ -200,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: const Text(
                       'Đăng ký',
                       style: TextStyle(
-                        color: Colors.black,
+                        color: AppColors.coral,
                         fontWeight: FontWeight.w900,
                         decoration: TextDecoration.underline,
                       ),
