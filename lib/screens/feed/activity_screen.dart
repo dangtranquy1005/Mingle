@@ -196,11 +196,39 @@ class _ActivityScreenState extends State<ActivityScreen> {
           border: Border.all(color: Colors.black, width: 1.5),
         ),
         child: CachedNetworkImage(
-          imageUrl: notif.postMediaUrl!,
+          imageUrl: _getThumbnailUrl(notif.postMediaUrl!),
           fit: BoxFit.cover,
+          placeholder: (context, url) => Container(
+            color: Colors.grey[200],
+            child: const Center(
+              child: SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.black),
+              ),
+            ),
+          ),
+          errorWidget: (context, url, error) => Container(
+            color: Colors.grey[300],
+            child: const Icon(
+              Icons.play_arrow_rounded,
+              color: Colors.black54,
+              size: 20,
+            ),
+          ),
         ),
       );
     }
     return null;
+  }
+
+  String _getThumbnailUrl(String mediaUrl) {
+    if (mediaUrl.toLowerCase().contains('/video/upload/')) {
+      final lastDotIndex = mediaUrl.lastIndexOf('.');
+      if (lastDotIndex != -1) {
+        return '${mediaUrl.substring(0, lastDotIndex)}.jpg';
+      }
+    }
+    return mediaUrl;
   }
 }

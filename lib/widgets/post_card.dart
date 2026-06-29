@@ -90,6 +90,74 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
     );
   }
 
+  void _showEditPostDialog(BuildContext context) {
+    final controller = TextEditingController(text: widget.post.description);
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+          ),
+          backgroundColor: Colors.white,
+          title: const Text(
+            'SỬA BÀI VIẾT',
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+          ),
+          content: TextField(
+            controller: controller,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              hintText: 'Nhập nội dung mô tả mới...',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 2),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 2),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.zero,
+                borderSide: BorderSide(color: Colors.black, width: 2.5),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text(
+                'HỦY',
+                style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+                elevation: 0,
+              ),
+              onPressed: () async {
+                final newDescription = controller.text.trim();
+                await PostService().updatePostDescription(widget.post.postId, newDescription);
+                if (context.mounted) {
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text(
+                'LƯU',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -144,6 +212,7 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                       ),
                       child: CircleAvatar(
                         radius: 18,
+                        backgroundColor: Colors.grey[200],
                         backgroundImage: widget.post.userPhotoUrl.isNotEmpty
                             ? CachedNetworkImageProvider(widget.post.userPhotoUrl)
                             : null,
@@ -165,12 +234,17 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
                     ),
                   ),
                   if (currentUser?.uid == widget.post.ownerId)
-                    PopupMenuButton(
+                    PopupMenuButton<String>(
                       itemBuilder: (_) => [
+                        const PopupMenuItem(value: 'edit', child: Text('Sửa bài viết')),
                         const PopupMenuItem(value: 'delete', child: Text('Xóa bài')),
                       ],
                       onSelected: (value) {
-                        if (value == 'delete') PostService().deletePost(widget.post.postId);
+                        if (value == 'edit') {
+                          _showEditPostDialog(context);
+                        } else if (value == 'delete') {
+                          PostService().deletePost(widget.post.postId);
+                        }
                       },
                     ),
                 ],

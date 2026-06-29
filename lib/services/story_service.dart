@@ -63,4 +63,8 @@ class StoryService {
       'viewers': FieldValue.arrayUnion([viewerId]),
     });
   }
+
+  Future<void> deleteStory(String storyId) async {
+    await _db.collection('stories').doc(storyId).delete();
+  }
 }

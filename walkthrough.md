@@ -141,3 +141,35 @@ We transformed the remaining chat-related screens to conform to the design token
 - **UI & App Titles**: Replaced all visible "Instagay" and "Instagray" brand title strings with the new name **Mingle** across the main app initialization (`main.dart`), homepage header (`feed_screen.dart`), login header (`login_screen.dart`), and registration header (`register_screen.dart`).
 - **Android Manifest**: Changed the launcher label `android:label` to **Mingle** so that the installed app icon displays as "Mingle" on device home screens.
 - **Push Notification Channel**: Updated android platform notification channel settings to use `mingle_channel_id` and name it "Mingle Notifications".
+
+---
+
+## 17. Video Preview Thumbnail Fix in Notifications (`activity_screen.dart`)
+- **Issue**: Notification items for liked/commented posts containing video media URLs (e.g. `.mp4`) were failing to load inside `CachedNetworkImage` (which expects image formats), displaying a broken "X" icon.
+- **Resolution**:
+  - Implemented `_getThumbnailUrl` helper inside `ActivityScreen` that automatically detects Cloudinary video URLs and dynamically rewrites them to output a JPG thumbnail image (changing file extension to `.jpg`).
+  - Added an `errorWidget` to `CachedNetworkImage` that displays a clean grey placeholder container with a video play icon (`Icons.play_arrow_rounded`) if the image fails to load.
+
+---
+
+## 18. Edit Post Functionality (`post_card.dart`, `post_service.dart`)
+- **Service Integration**: Added `updatePostDescription` method to `PostService` that updates a post's description text in Firestore.
+- **Ellipsis Menu Option**: Added a **Sửa bài viết** (Edit post) option to the post card's owner options menu (`PopupMenuButton`).
+- **Neo-Brutalist Edit Dialog**: Created `_showEditPostDialog` which displays an input text field pre-filled with the current post description, utilizing monochromatic input borders and custom save/cancel actions. Submitting updates the database in real-time.
+
+---
+
+## 19. Story Deletion Functionality (`story_service.dart`, `story_view_screen.dart`)
+- **Service Integration**: Added `deleteStory` to `StoryService` to delete a story document from Firestore.
+- **Story Owner Delete Button**: Checked if the active viewer is the owner of the story. If true, displayed a white trash bin icon button (`Icons.delete_outline`) next to the close button in the story header.
+- **Smart Progress and State Management**:
+  - Automatically pause the story's progress bar when the confirmation dialog is opened.
+  - If cancelled, resume story progress from where it paused.
+  - If confirmed, delete the story from the database and remove it from the local list. If the user has no stories left in their group, automatically dismiss the story viewer and return to the main feed. If they have other active stories left, automatically advance to the next story and resume playback.
+
+---
+
+## 20. Post Card Default Avatar Theme Conflict Fix (`post_card.dart`)
+- **Issue**: For users who had not set a profile picture, their post card header avatar was appearing as a solid black circle.
+- **Cause**: The application's Material theme primary color is black. Consequently, `CircleAvatar` fell back to a default black background, rendering the black icon (`Icons.person`) invisible (black-on-black conflict).
+- **Resolution**: Explicitly configured `backgroundColor: Colors.grey[200]` for `CircleAvatar` in the `PostCard` header, resolving the theme conflict and clearly rendering the default user profile icon.

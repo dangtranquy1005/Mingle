@@ -26,3 +26,24 @@
 - [x] Change app name in login and registration screens
 - [x] Change notification channel ID and name inside `NotificationService`
 - [x] Change android:label to "Mingle" in `AndroidManifest.xml`
+
+# Task Checklist - Video Preview Fix in Notifications
+
+- [x] Create `_getThumbnailUrl` to dynamically rewrite Cloudinary video URLs to `.jpg` format
+- [x] Integrate `errorWidget` with `Icons.play_arrow_rounded` as a fallback video placeholder
+
+# Task Checklist - Edit Post Functionality
+
+- [x] Create `updatePostDescription` method in `PostService`
+- [x] Add "Sửa bài viết" to `PopupMenuButton` in `PostCard`
+- [x] Build `_showEditPostDialog` in `PostCard` to input new description text
+
+# Task Checklist - Delete Story Functionality
+
+- [x] Create `deleteStory` method in `StoryService`
+- [x] Add "delete" icon button to `SingleUserStoryView` header when owner of story
+- [x] Implement `_deleteStoryDialog` inside `SingleUserStoryView` to pause progress bar, delete story, update local state, or close viewer
+
+# Task Checklist - Post Card Default Avatar Theme Conflict Fix
+
+- [x] Configure explicit `backgroundColor: Colors.grey[200]` for `CircleAvatar` in `PostCard` header to resolve theme conflict

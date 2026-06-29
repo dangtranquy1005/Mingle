@@ -200,4 +200,10 @@ class PostService {
       return null;
     }
   }
+
+  Future<void> updatePostDescription(String postId, String description) async {
+    await _db.collection('posts').doc(postId).update({
+      'description': description,
+    });
+  }
 }

@@ -228,10 +228,80 @@ class _SingleUserStoryViewState extends State<SingleUserStoryView>
     super.dispose();
   }
 
+  Future<void> _deleteStoryDialog(BuildContext context, String storyId) async {
+    _progressController.stop();
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+          ),
+          backgroundColor: Colors.white,
+          title: const Text(
+            'XÓA TIN',
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+          ),
+          content: const Text(
+            'Bạn có chắc chắn muốn xóa tin này không?',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text(
+                'HỦY',
+                style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+                elevation: 0,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text(
+                'XÓA',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm == true) {
+      await StoryService().deleteStory(storyId);
+      if (mounted) {
+        setState(() {
+          widget.group.stories.removeAt(_currentStoryIndex);
+
+          if (widget.group.stories.isEmpty) {
+            Navigator.pop(this.context);
+          } else {
+            if (_currentStoryIndex >= widget.group.stories.length) {
+              _currentStoryIndex = widget.group.stories.length - 1;
+            }
+            _startStory();
+          }
+        });
+      }
+    } else {
+      _progressController.forward();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final story = widget.group.stories[_currentStoryIndex];
+    final currentUser = context.watch<UserProvider>().user;
 
     return GestureDetector(
       onLongPressStart: (_) {
@@ -358,6 +428,22 @@ class _SingleUserStoryViewState extends State<SingleUserStoryView>
                           ),
                         ),
                         const Spacer(),
+                        if (currentUser?.uid == story.ownerId)
+                          IconButton(
+                            onPressed: () => _deleteStoryDialog(context, story.storyId),
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: Colors.white,
+                              size: 24,
+                              shadows: [
+                                Shadow(
+                                  color: Colors.black54,
+                                  offset: Offset(1, 1),
+                                  blurRadius: 2,
+                                ),
+                              ],
+                            ),
+                          ),
                         IconButton(
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(
