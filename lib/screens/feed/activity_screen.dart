@@ -10,6 +10,7 @@ import '../../services/user_service.dart';
 import '../../services/post_service.dart';
 import '../../widgets/post_card.dart';
 import '../profile/profile_screen.dart';
+import '../../constants/colors.dart';
 
 class ActivityScreen extends StatefulWidget {
   const ActivityScreen({super.key});
@@ -213,25 +214,23 @@ class _ActivityScreenState extends State<ActivityScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: isFollowing ? Colors.grey[200] : Colors.black,
+            color: isFollowing ? Colors.white : AppColors.coral,
             border: Border.all(
-              color: isFollowing ? Colors.grey[400]! : Colors.black,
+              color: AppColors.darkSlate,
               width: 1.5,
             ),
-            boxShadow: isFollowing
-                ? null
-                : const [
-                    BoxShadow(
-                      color: Colors.black,
-                      offset: Offset(2, 2),
-                      blurRadius: 0,
-                    ),
-                  ],
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.darkSlate,
+                offset: Offset(2, 2),
+                blurRadius: 0,
+              ),
+            ],
           ),
           child: Text(
             isFollowing ? 'Đang theo dõi' : 'Theo dõi lại',
             style: TextStyle(
-              color: isFollowing ? Colors.grey[700] : Colors.white,
+              color: isFollowing ? AppColors.darkSlate : Colors.white,
               fontWeight: FontWeight.w900,
               fontSize: 12,
             ),

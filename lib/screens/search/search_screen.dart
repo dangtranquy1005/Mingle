@@ -7,6 +7,7 @@ import '../../services/user_service.dart';
 import '../../services/post_service.dart';
 import '../profile/profile_screen.dart';
 import '../../widgets/post_card.dart';
+import '../../constants/colors.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -54,31 +55,39 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: TextField(
-          controller: _searchController,
-          autofocus: false,
-          decoration: InputDecoration(
-            hintText: 'Tìm kiếm người dùng...',
-            filled: true,
-            fillColor: Colors.grey[200],
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            prefixIcon: const Icon(Icons.search, size: 20),
-            suffixIcon: _isSearching
-                ? IconButton(
-                    icon: const Icon(Icons.clear, size: 20),
-                    onPressed: () {
-                      _searchController.clear();
-                      _search('');
-                      FocusScope.of(context).unfocus();
-                    },
-                  )
-                : null,
+        title: Container(
+          height: 40,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: AppColors.darkSlate, width: 2),
           ),
-          onChanged: _search,
+          child: TextField(
+            controller: _searchController,
+            autofocus: false,
+            style: const TextStyle(color: AppColors.darkSlate, fontSize: 14),
+            decoration: InputDecoration(
+              hintText: 'Tìm kiếm người dùng...',
+              hintStyle: const TextStyle(color: Colors.grey),
+              filled: true,
+              fillColor: Colors.white,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.darkSlate),
+              suffixIcon: _isSearching
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, size: 20, color: AppColors.darkSlate),
+                      onPressed: () {
+                        _searchController.clear();
+                        _search('');
+                        FocusScope.of(context).unfocus();
+                      },
+                    )
+                  : null,
+            ),
+            onChanged: _search,
+          ),
         ),
       ),
       body: _isSearching ? _buildSearchResults() : _buildExploreGrid(),

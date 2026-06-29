@@ -62,12 +62,14 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
           fontFamily: 'sans-serif',
           appBarTheme: const AppBarTheme(
-            backgroundColor: Colors.white,
-            foregroundColor: AppColors.darkSlate,
+            backgroundColor: AppColors.coral,
+            foregroundColor: Colors.white,
             elevation: 0,
             centerTitle: false,
+            iconTheme: IconThemeData(color: Colors.white),
+            actionsIconTheme: IconThemeData(color: Colors.white),
             titleTextStyle: TextStyle(
-              color: AppColors.darkSlate,
+              color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.w900, // Extra bold for Neo-Brutalism
             ),

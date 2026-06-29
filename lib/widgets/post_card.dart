@@ -194,8 +194,9 @@ class _PostCardState extends State<PostCard> with AutomaticKeepAliveClientMixin 
           children: [
             // ========== HEADER ==========
             Container(
-              decoration: const BoxDecoration(
-                border: Border(
+              decoration: BoxDecoration(
+                color: AppColors.turquoise.withOpacity(0.15),
+                border: const Border(
                   bottom: BorderSide(color: AppColors.darkSlate, width: 2),
                 ),
               ),

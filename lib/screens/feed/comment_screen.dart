@@ -6,6 +6,7 @@ import '../../models/post_model.dart';
 import '../../models/comment_model.dart';
 import '../../providers/user_provider.dart';
 import '../../services/post_service.dart';
+import '../../constants/colors.dart';
 
 class CommentScreen extends StatefulWidget {
   final PostModel post;
@@ -83,7 +84,7 @@ class _CommentScreenState extends State<CommentScreen> {
                           Container(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black, width: 1.5),
+                              border: Border.all(color: AppColors.darkSlate, width: 1.5),
                             ),
                             child: CircleAvatar(
                               radius: 16,
@@ -92,7 +93,7 @@ class _CommentScreenState extends State<CommentScreen> {
                                   ? CachedNetworkImageProvider(comment.userPhotoUrl)
                                   : null,
                               child: comment.userPhotoUrl.isEmpty
-                                  ? const Icon(Icons.person, size: 16, color: Colors.black)
+                                  ? const Icon(Icons.person, size: 16, color: AppColors.darkSlate)
                                   : null,
                             ),
                           ),
@@ -144,7 +145,7 @@ class _CommentScreenState extends State<CommentScreen> {
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
-                top: BorderSide(color: Colors.black, width: 2),
+                top: BorderSide(color: AppColors.darkSlate, width: 2),
               ),
             ),
             child: SafeArea(
@@ -167,15 +168,15 @@ class _CommentScreenState extends State<CommentScreen> {
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.zero,
-                            borderSide: BorderSide(color: Colors.black, width: 2),
+                            borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.zero,
-                            borderSide: BorderSide(color: Colors.black, width: 2),
+                            borderSide: BorderSide(color: AppColors.darkSlate, width: 2),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.zero,
-                            borderSide: BorderSide(color: Colors.black, width: 2.5),
+                            borderSide: BorderSide(color: AppColors.darkSlate, width: 2.5),
                           ),
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 16,
@@ -185,18 +186,26 @@ class _CommentScreenState extends State<CommentScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    TextButton(
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.coral,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.zero,
+                          side: BorderSide(color: AppColors.darkSlate, width: 2),
+                        ),
+                      ),
                       onPressed: _isSending ? null : _sendComment,
                       child: _isSending
                           ? const SizedBox(
                               height: 16,
                               width: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                             )
                           : const Text(
                               'ĐĂNG',
                               style: TextStyle(
-                                color: Colors.black,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),

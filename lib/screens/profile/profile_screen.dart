@@ -9,6 +9,7 @@ import '../../services/post_service.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/post_card.dart';
 import '../../main.dart';
+import '../../constants/colors.dart';
 import 'edit_profile_screen.dart';
 import 'follow_list_screen.dart';
 import '../upload/upload_screen.dart';
@@ -277,7 +278,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _statColumn('Bài đăng', '$postCount'),
+                    _statColumn('Bài đăng', '$postCount', AppColors.turquoise),
                     GestureDetector(
                       onTap: () => Navigator.push(
                         context,
@@ -288,7 +289,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      child: _statColumn('Followers', '${user.followers.length}'),
+                      child: _statColumn('Followers', '${user.followers.length}', AppColors.yellow),
                     ),
                     GestureDetector(
                       onTap: () => Navigator.push(
@@ -300,7 +301,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      child: _statColumn('Following', '${user.following.length}'),
+                      child: _statColumn('Following', '${user.following.length}', AppColors.coral.withOpacity(0.3)),
                     ),
                   ],
                 ),
@@ -337,11 +338,11 @@ class ProfileScreen extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(color: Colors.black, width: 2),
+                            color: AppColors.yellow,
+                            border: Border.all(color: AppColors.darkSlate, width: 2),
                             boxShadow: const [
                               BoxShadow(
-                                color: Colors.black,
+                                color: AppColors.darkSlate,
                                 offset: Offset(3, 3),
                                 blurRadius: 0,
                               ),
@@ -351,7 +352,7 @@ class ProfileScreen extends StatelessWidget {
                           child: const Text(
                             'CHỈNH SỬA PROFILE',
                             style: TextStyle(
-                              color: Colors.black,
+                              color: AppColors.darkSlate,
                               fontWeight: FontWeight.w900,
                               fontSize: 11,
                               letterSpacing: 0.5,
@@ -374,11 +375,11 @@ class ProfileScreen extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: Colors.black,
-                            border: Border.all(color: Colors.black, width: 2),
+                            color: AppColors.turquoise,
+                            border: Border.all(color: AppColors.darkSlate, width: 2),
                             boxShadow: const [
                               BoxShadow(
-                                color: Colors.black,
+                                color: AppColors.darkSlate,
                                 offset: Offset(3, 3),
                                 blurRadius: 0,
                               ),
@@ -388,7 +389,7 @@ class ProfileScreen extends StatelessWidget {
                           child: const Text(
                             'THÊM BÀI VIẾT',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.darkSlate,
                               fontWeight: FontWeight.w900,
                               fontSize: 11,
                               letterSpacing: 0.5,
@@ -418,11 +419,11 @@ class ProfileScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
-                      color: isFollowing ? Colors.grey[200] : Colors.white,
-                      border: Border.all(color: Colors.black, width: 2),
+                      color: isFollowing ? Colors.white : AppColors.coral,
+                      border: Border.all(color: AppColors.darkSlate, width: 2),
                       boxShadow: const [
                         BoxShadow(
-                          color: Colors.black,
+                          color: AppColors.darkSlate,
                           offset: Offset(3, 3),
                           blurRadius: 0,
                         ),
@@ -431,8 +432,8 @@ class ProfileScreen extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       isFollowing ? 'ĐANG THEO DÕI' : 'THEO DÕI',
-                      style: const TextStyle(
-                        color: Colors.black,
+                      style: TextStyle(
+                        color: isFollowing ? AppColors.darkSlate : Colors.white,
                         fontWeight: FontWeight.w900,
                         fontSize: 13,
                         letterSpacing: 0.5,
@@ -445,15 +446,32 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _statColumn(String label, String count) {
-    return Column(
-      children: [
-        Text(
-          count,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-      ],
+  Widget _statColumn(String label, String count, Color bgColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border.all(color: AppColors.darkSlate, width: 2),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.darkSlate,
+            offset: Offset(2, 2),
+            blurRadius: 0,
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Text(
+            count,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppColors.darkSlate),
+          ),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.darkSlate),
+          ),
+        ],
+      ),
     );
   }
 }
